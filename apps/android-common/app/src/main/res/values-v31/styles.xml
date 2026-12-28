@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CoachTheme" parent="SvoyBaseTheme">
+        <item name="android:windowSplashScreenBackground">#141414</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/svoy_launcher_ember</item>
+    </style>
+</resources>

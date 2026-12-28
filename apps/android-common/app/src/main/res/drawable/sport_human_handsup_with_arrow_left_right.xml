@@ -1,0 +1,9 @@
+<!-- Pictogrammers @mdi/svg 7.4.47. Adapted for Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="32dp" android:height="32dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateX="0" android:translateY="7" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="#FF172232" android:pathData="M5,1C5,3.7 6.56,6.16 9,7.32V22H11V15H13V22H15V7.31C17.44,6.16 19,3.7 19,1H17A5,5 0 0,1 12,6A5,5 0 0,1 7,1M12,1C10.89,1 10,1.89 10,3C10,4.11 10.89,5 12,5C13.11,5 14,4.11 14,3C14,1.89 13.11,1 12,1Z"/>
+    </group>
+    <group android:translateX="14" android:translateY="0" android:scaleX="0.415" android:scaleY="0.415">
+        <path android:fillColor="#FF172232" android:pathData="M6.45,17.45L1,12L6.45,6.55L7.86,7.96L4.83,11H19.17L16.14,7.96L17.55,6.55L23,12L17.55,17.45L16.14,16.04L19.17,13H4.83L7.86,16.04L6.45,17.45Z"/>
+    </group>
+</vector>

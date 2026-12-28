@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'ru.svoytemp.coach'
+    compileSdk 35
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        applicationId "ru.svoytemp.app"
+        manifestPlaceholders = [authScheme: "svoytemp-app"]
+        resValue 'string', 'app_name', 'Свой темп'
+        minSdk 26
+        targetSdk 34
+        versionCode 11
+        versionName '0.3.1'
+    }
+}

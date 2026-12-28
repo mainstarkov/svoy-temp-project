@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Схема метро Москвы</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;display:flex;height:100vh;height:100dvh;flex-direction:column;background:white;color:#13294b;font:16px system-ui;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;border:0;background:#ecf3fc;border-radius:15px;min-height:44px;min-width:44px}
+button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650}
+button:active{background:#ffdfc5}button:disabled{opacity:.45}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;padding:9px 12px;gap:10px;box-shadow:0 2px 12px #19345620;z-index:2;position:relative}
+input{width:100%;min-width:0;background:transparent;padding:0 4px;outline:none}
+label{border-radius:16px;flex:1;min-width:0;display:flex;align-items:center;background:#edf4fc;gap:5px;padding:0 10px}
+label:focus-within{box-shadow:0 0 0 2px #3973ab}
+label svg{flex:none;color:#466081}
+#matches{position:absolute;top:100%;left:10px;right:10px;max-height:52vh;overflow:auto;background:white;border-radius:0 0 18px 18px;box-shadow:0 14px 20px #132e4e25}
+main{flex:1;min-height:0;position:relative;overflow:hidden;background:#f5fbfc}
+#area{position:absolute;inset:0;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+#area:active{cursor:grabbing}
+img{position:absolute;transform-origin:0 0;width:1191px;height:1684px;clip-path:inset(0 0 248px 0);pointer-events:none;will-change:transform}
+canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+footer{padding:10px 14px max(7px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px #132e4e17;z-index:1;text-align:center;font-size:14px;font-weight:600}
+#choices{max-height:min(28vh,195px);overflow:auto;overscroll-behavior:contain}
+.option{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:11px;width:100%;padding:9px 11px;margin:0 0 6px;text-align:left;background:#f0f5fb;font-size:15px;overflow-wrap:anywhere}
+.option[aria-pressed=true]{background:#e2f6ec}
+b{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;font-size:14px}
+small{display:block;color:#587087;margin-top:5px;font:11px system-ui}
+#choices{max-height:min(37dvh,300px)}
+.option{padding:7px 12px;min-height:48px;margin:0 0 4px;line-height:1.2}
+.option[aria-pressed=true]{color:#14563e}
+.option span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{font-size:10px}
+i{border-radius:50%;height:22px;width:22px;border:1.6px solid #9aafc8;display:grid;place-items:center}
+[aria-pressed=true] i{background:#12734e;border-color:transparent}
+[aria-pressed=true] i:after{content:'';border:solid white;border-width:0 2px 2px 0;width:5px;height:10px;transform:translateY(-1px) rotate(45deg)}
+.option i.go{border:solid #507192;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(-45deg);background:none;border-radius:0;margin-right:6px}
+.option i.go:after{display:none}
+#apply{width:100%;background:#ff8a37;color:#142747;margin-top:4px;min-height:46px}
+footer{padding:2px 12px max(5px,env(safe-area-inset-bottom))}
+#collapse{min-height:32px;width:100%;background:transparent}
+#collapse:after{content:'';width:38px;height:5px;border-radius:8px;background:#a2b3c9}
+[hidden]{display:none}
+@media(max-height:500px){#choices{max-height:28vh}footer{padding-block:3px}header{padding-block:4px}#apply{margin-top:0}#collapse{min-height:24px}}
+</style></head>
+<body>
+<header>
+<button id="back" aria-label="К списку станций"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="find" type="search" placeholder="Найти станцию" aria-label="Найти станцию" autocomplete="off"></label>
+<button id="fit" aria-label="Вся схема"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+<div id="matches"></div>
+</header>
+<main>
+<div id="area"><img src="/metro-scheme.webp" alt="Схема Московского метрополитена" draggable="false"><canvas></canvas></div>
+</main>
+<footer><div role="status">Загружаем схему…</div><div id="choices"></div>
+<button id="apply" hidden></button><small>© Московский метрополитен · transport.mos.ru</small></footer>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),area=$('#area'),img=$('img'),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const info=$('[role=status]'), choices=$('#choices'), search=$('#find'), matches=$('#matches');
+const args=new URLSearchParams(location.hash.slice(1)),android=args.has('android'),multi=android&&args.has('multi');
+if(args.get('coach')==='1'){$('#apply').style.background='#236742';$('#apply').style.color='white'}
+const W=1191,H=1436,limit=7;
+let w=0,h=0,z=1,x=0,y=0,min=0,frame=0,points=[],focus=null;
+const selected=new Set();
+const key=p=>JSON.stringify([p.name,p.line]);
+const clamp=(v,l,r)=>Math.max(l,Math.min(v,r));
+function send(name='',line='',apply=false){
+ if(android){
+   const params=apply?{stations:JSON.stringify([...selected].map(s=>JSON.parse(s)))}:{name,line};
+   location.href='svoymetro://picker?'+new URLSearchParams(params);
+ }else if(parent!==window)parent.postMessage({kind:'metro',name,line},location.origin);
+ else history.back();
+}
+$('#back').onclick=()=>send();
+$('#apply').onclick=()=>send('','',true);
+function draw(){
+ const bound=(v,len,size)=>len<=size?(size-len)/2:clamp(v,size-len,0);
+ if(!w||!h)return;
+ x=bound(x,W*z,w); y=bound(y,H*z,h);
+ img.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+z+')';
+
+ ctx.clearRect(0,0,w,h);
+ for(const p of points){
+   const u=p.x*z+x,v=p.y*z+y;
+   if(u< -16||v< -16||u>w+16||v>h+16)continue;
+   const active=selected.has(key(p));
+   if(!active&&p!==focus&&p.rect)continue;
+   if(!p.rect&&!active&&p!==focus){if(z>1.3){ctx.fillStyle='#192e4b';ctx.font='600 12px system-ui';ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeText(p.name,u+7,v-8);ctx.fillText(p.name,u+7,v-8)}continue;}
+   ctx.beginPath();ctx.arc(u,v,clamp(4*z,5,11),0,2*Math.PI);
+   ctx.fillStyle=active?'#ff8b31':'white';ctx.fill();
+   ctx.lineWidth=5;ctx.strokeStyle='white';ctx.stroke();
+   ctx.lineWidth=2.5;ctx.strokeStyle=p===focus?'#0866ad':'#102444';ctx.stroke();
+ }
+}
+function resize(){
+ const oldW=w,oldH=h,fit=z===min;
+ if(!area.clientHeight||!area.clientWidth)return;
+ w=area.clientWidth;h=area.clientHeight;
+ if(oldW===w&&oldH===h)return;
+ const d=Math.min(3,devicePixelRatio||1);
+ canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+ min=Math.min(w/W,h/H);
+ if(!oldW||fit){z=min;x=y=0}
+ else {x+=(w-oldW)/2;y+=(h-oldH)/2;z=Math.max(min,z)}
+ draw();
+}
+const stop=()=>cancelAnimationFrame(frame);
+function move(nx,ny,nz){
+ stop();
+ const sx=x,sy=y,sz=z,start=performance.now();
+ function tick(t){
+   const a=1-(1-clamp((t-start)/230,0,1))**3;
+   x=sx+(nx-sx)*a;y=sy+(ny-sy)*a;z=sz+(nz-sz)*a;draw();
+   if(a<1)frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+function zoom(f,u=w/2,v=h/2){
+ const nz=clamp(z*f,min,limit);
+ move(u-(u-x)*nz/z,v-(v-y)*nz/z,nz);
+}
+function centre(p,scale){move(w/2-p.x*scale,h/2-p.y*scale,scale)}
+$('#fit').onclick=()=>{clearSearch();hint();move(0,0,min)};
+area.onwheel=e=>{
+ e.preventDefault();stop();
+ const nz=clamp(z*Math.exp(-e.deltaY*.0025),min,limit);
+ x=e.offsetX-(e.offsetX-x)*nz/z;y=e.offsetY-(e.offsetY-y)*nz/z;z=nz;draw();
+};
+// Take one snapshot of both fingers per touch event. On lifting one finger,
+// rebase the gesture before panning, without interpreting the lift as a tap.
+let last,start,dragged=false,pinching=false,vx=0,vy=0,timer=0,tap,paint=0;
+function sample(list){
+ const [a,b]=list,r=area.getBoundingClientRect();
+ return {u:(b?(a.clientX+b.clientX)/2:a.clientX)-r.left,
+         v:(b?(a.clientY+b.clientY)/2:a.clientY)-r.top,
+         span:b?Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)):0,t:performance.now()};
+}
+function begin(list){
+ stop();clearTimeout(timer);
+ const editing=matches.childElementCount||document.activeElement===search;
+ if(editing)clearSearch();
+ pinching=list.length>1;
+ dragged=pinching||!!editing;
+ if(dragged)tap=null;
+ vx=vy=0;last=start=sample(list);
+}
+function change(list){
+ if(!last||!list.length)return;
+ const a=sample(list);
+ if(!dragged&&!a.span&&Math.hypot(a.u-start.u,a.v-start.v)<6)return;
+ dragged=true;tap=null;
+ const nz=last.span&&a.span?clamp(z*a.span/last.span,min,limit):z;
+ x=a.u-(last.u-x)*nz/z;y=a.v-(last.v-y)*nz/z;z=nz;
+ const dt=Math.max(8,a.t-last.t);
+ vx=.55*vx+.45*(a.u-last.u)/dt;vy=.55*vy+.45*(a.v-last.v)/dt;
+ last=a;
+ if(!paint)paint=requestAnimationFrame(()=>{paint=0;draw()});
+}
+function finish(rest,cancel){
+ if(rest.length){last=sample(rest);dragged=true;vx=vy=0;return}
+ const a=last;last=null;
+ if(cancel||!a)return;
+ if(dragged){
+   if(!pinching&&performance.now()-a.t<70&&Math.hypot(vx,vy)>.2)
+     move(x+clamp(vx,-3,3)*95,y+clamp(vy,-3,3)*95,z);
+   return;
+ }
+ if(tap&&Math.hypot(tap.u-a.u,tap.v-a.v)<32&&a.t-tap.t<325){
+   tap=null;zoom(z>=limit*.85 ? .5 : 2,a.u,a.v);
+ }else{
+   tap=a;timer=setTimeout(()=>{tap=null;hit(a)},270);
+ }
+}
+for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+ area.addEventListener(type,e=>{
+   if(e.cancelable)e.preventDefault();
+   const list=Array.from(e.touches);
+   if(type==='touchstart')begin(list);
+   else if(type==='touchmove')change(list);
+   else finish(list,type==='touchcancel');
+ },{passive:false});
+}
+area.onpointerdown=e=>{
+ if(e.pointerType==='touch'||e.button!==0)return;
+ area.setPointerCapture(e.pointerId);begin([e]);
+};
+area.onpointermove=e=>{if(e.pointerType!=='touch'&&area.hasPointerCapture(e.pointerId))change([e])};
+area.onpointerup=area.onpointercancel=e=>{if(e.pointerType!=='touch')finish([],e.type==='pointercancel')};
+ const codes={'Сокольническая':1,'Замоскворецкая':2,'Арбатско-Покровская':3,'Филевская':4,'Кольцевая':5,'Калужско-Рижская':6,'Таганско-Краснопресненская':7,'Калининская':8,'Солнцевская':'8А','Серпуховско-Тимирязевская':9,'Люблинско-Дмитровская':10,'Большая кольцевая линия':11,'Бутовская':12,'Некрасовская':15,'Троицкая':16,'Рублёво-Архангельская':17,'МЦК':14,'МЦД-1':'D1','МЦД-2':'D2','МЦД-3':'D3','МЦД-4':'D4'};
+const hubs=new Map();
+const group=p=>hubs.get(p.hub)||[p];
+const display=p=>p.name.replace(' (Выставочная)','');
+const lineCode=p=>p.line==='МЦК'?'МЦК':codes[p.line]||'М';
+function hint(){
+ focus=null;choices.replaceChildren();info.replaceChildren();
+ $('#apply').hidden=!multi;
+ $('#apply').textContent=selected.size?'К списку · '+selected.size :'К списку станций';
+ resize();draw();
+}
+function badge(p){
+ const el=document.createElement('b');
+ el.textContent=lineCode(p);el.style.background='#'+p.color;
+ el.style.color=[1,3,5,7,15,16,17,14,'D2'].includes(codes[p.line])?'white':'#102343';
+ if(p.line==='МЦК')el.className='ring';
+ return el;
+}
+function option(p,locate){
+ const el=document.createElement('button'),label=document.createElement('span'),mark=document.createElement('i');
+ el.className='option';el.type='button';
+ label.textContent=display(p);
+ el.title=p.line;
+ el.setAttribute('aria-label',p.name+', '+p.line);
+ el.setAttribute('aria-pressed',String(selected.has(key(p))));
+ if(locate)mark.className='go';
+ el.append(badge(p),label,mark);
+ el.onclick=()=>{
+   if(locate){clearSearch();show(p);return}
+   if(!multi){send(p.name,p.line);return}
+   if(selected.has(key(p)))selected.delete(key(p));else selected.add(key(p));
+   el.setAttribute('aria-pressed',String(selected.has(key(p))));
+   $('#apply').textContent=selected.size?'К списку · '+selected.size:'К списку станций';
+   draw();
+ };
+ return el;
+}
+function show(p){
+ stop();focus=p;choices.replaceChildren();info.replaceChildren();
+ const close=document.createElement('button');
+ close.setAttribute('aria-label','Скрыть станции');close.id='collapse';close.onclick=hint;
+ info.append(close);
+ const options=[p,...group(p).filter(q=>q!==p)];
+ for(const q of options)choices.append(option(q,false));
+ choices.scrollTop=0;
+ // Measure after the bottom panel has settled, not against the old viewport.
+ resize();
+ centre(p,Math.min(limit,Math.max(2.4,z)));
+}
+function hit({u,v}){
+ const px=(u-x)/z,py=(v-y)/z;
+ let best=Infinity,station;
+ for(const p of points){
+   const dot=Math.hypot(p.x-px,p.y-py)*z;
+   let distance=dot;
+   if(!p.rect&&z>1.3){
+     ctx.font='600 12px system-ui';
+     const left=p.x*z+x+7,top=p.y*z+y-20;
+     if(u>=left&&u<=left+ctx.measureText(p.name).width&&v>=top&&v<=top+14)distance=0;
+   }
+   if(p.rect){
+     const [l,t,r,b]=p.rect;
+     const label=Math.hypot(Math.max(l-px,0,px-r),Math.max(t-py,0,py-b))*z;
+     distance=Math.min(distance,label+Math.min(4,z));
+   }
+   if(distance<best){best=distance;station=p}
+ }
+ if(!station||best>24){hint();return}
+ if(z<.8){centre(station,2.1);return}
+ show(station);
+}
+function clearSearch(){search.value='';matches.replaceChildren();search.blur()}
+function norm(s){return s.toLowerCase().replace(/ё/g,'е').replace(/д(?=\d)/g,'d').replace(/[- .]+/g,' ').trim()}
+search.oninput=()=>{
+ matches.replaceChildren();
+ const term=norm(search.value);
+ if(!term)return;
+ const results=points.filter(p=>p.terms.includes(term)||norm(String(codes[p.line]))===term)
+ .sort((a,b)=>Number(norm(b.name).startsWith(term))-Number(norm(a.name).startsWith(term))||a.name.localeCompare(b.name,'ru'));
+ for(const p of results)matches.append(option(p,true));
+ if(!results.length){const empty=document.createElement("p");empty.textContent="Станция не найдена";matches.append(empty)}
+ matches.scrollTop=0;
+};
+search.onkeydown=e=>{if(e.key==='Enter')matches.firstElementChild?.click();if(e.key==='Escape')clearSearch()};
+async function init(){
+ const rows=await (await fetch('/metro-points.json')).json();
+ await img.decode();
+ points=rows.map(([name,line,color,x,y,hub,rect,alias=''])=>({
+   name,line,color,x,y,hub,rect,terms:norm(name+' '+line+' '+alias)
+ }));
+ for(const p of points)if(p.hub){
+   if(!hubs.has(p.hub))hubs.set(p.hub,[]);
+   hubs.get(p.hub).push(p);
+ }
+ const valid=new Set(points.map(key));
+ for(const pair of JSON.parse(args.get('selected')||'[]'))if(valid.has(JSON.stringify(pair)))selected.add(JSON.stringify(pair));
+ hint();resize();
+ new ResizeObserver(resize).observe(area);
+ const primary=points.find(p=>key(p)===selected.values().next().value)||{x:590,y:710};
+ z=1.75;x=w/2-z*primary.x;y=h/2-z*primary.y;draw();
+}
+init().catch(()=>info.textContent='Не удалось открыть схему. Вернитесь к списку станций.');
+</script></body></html>

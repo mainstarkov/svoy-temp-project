@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Вход в админку — Свой темп</title>
+  <link rel="stylesheet" href="/admin-login.css?v=3">
+  <script defer src="/admin-login.js?v=4"></script>
+</head>
+<body>
+<main>
+  <a class="brand" href="/account">Свой темп</a>
+  <h1>Вход в админку</h1>
+  <form id="admin-login">
+    <section data-step="email">
+      <label for="email">Почта администратора</label>
+      <input type="email" id="email" name="email" autocomplete="email" required maxlength="254">
+      <button class="primary" type="submit">Продолжить</button>
+    </section>
+    <section data-step="captcha" hidden>
+      <p>Введите 8 символов с картинки. Регистр букв не важен.</p>
+      <img id="captcha-image" alt="Код проверки. Если его трудно прочитать, обновите картинку." width="326" height="82">
+      <label for="captcha">Символы с картинки</label>
+      <input id="captcha" name="captcha" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" minlength="8" pattern="[2-9A-HJ-NP-Za-hj-np-z]{8}" disabled required>
+      <button class="primary" type="submit">Получить код на почту</button>
+      <button type="button" data-action="renew">Обновить картинку</button>
+    </section>
+    <section data-step="code" hidden>
+      <p>Введите 8 символов из письма. <span id="code-timing">Код действует 5 минут.</span></p>
+      <label for="code">Код из письма</label>
+      <input id="code" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="8" minlength="8" pattern="[2-9A-HJ-NP-Za-hj-np-z]{8}" disabled required>
+      <button class="primary" type="submit">Войти</button>
+      <button type="button" data-action="resend" disabled>Отправить код ещё раз</button>
+    </section>
+    <p id="login-status" role="status"></p>
+    <button id="login-reset" type="button" data-action="reset" hidden>Указать другую почту</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://svtp.duckdns.org https://coach.svtp.duckdns.org; img-src 'self' data: blob: https://svtp.duckdns.org; worker-src blob:; frame-src 'none'">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+html,body,#map{height:100%;margin:0}
+body{background:#eae6df;color:#312b27;font:14px system-ui}
+body.dark{background:#282623;color:#fff}
+#status{position:absolute;top:42%;left:0;right:0;text-align:center;pointer-events:none}
+.pin{box-sizing:border-box;border:2px solid #a43608;background:#ffefe4;color:#7b2b0e;
+ width:32px;height:32px;border-radius:50%;padding:0;overflow:hidden;
+ display:grid;place-items:center;font:bold 11px system-ui;box-shadow:0 2px 5px #0004}
+.pin.metro{border-color:#68594f}
+.pin.demo::after{content:"";position:absolute;inset:-36% 0 auto;height:60%;pointer-events:none;background:url(winter_cap.png) center/contain no-repeat}
+.pin.demo img{border-radius:50%}
+.pin.demo{overflow:visible;width:44px;height:44px;border:2px solid white;box-shadow:0 0 0 2px #e97529,0 3px 8px #0005}
+.pin img{width:100%;height:100%;object-fit:cover}
+#fit-coaches{position:absolute;top:10px;left:10px;z-index:2;border:none;border-radius:20px;
+padding:10px 15px;background:#fff;color:#142747;font:bold 13px system-ui;box-shadow:0 2px 8px #13274838}
+</style>
+<div id="map" aria-label="Карта тренеров"></div>
+<div id="status" role="status">Загружаем 2ГИС…</div>
+<script src="maplibre-gl.js"></script>
+<script src="map-source.js"></script>
+<script>
+const pins = [];
+function setupMap(coaches, dark, picker) {
+  document.body.classList.toggle('dark', dark);
+  let failed=false;
+  function fail() {
+    if(failed)return;
+    failed=true;
+    document.getElementById('status').textContent='Нет связи с 2ГИС';
+    location.href='svoymap://failed';
+  }
+  try {
+    const map = TempoMap.create({
+      container:'map',
+      center: picker ? picker.point : coaches.length === 1 ? coaches[0].point : [37.6176, 55.7558],
+      zoom: picker ? 13 : coaches.length === 1 ? 15 : 10
+    },fail);
+    const groups = new Map();
+    coaches.forEach((coach, index) => {
+      const key = coach.point.join(',');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(index);
+    });
+    if (!picker && groups.size) {
+      const bounds = new maplibregl.LngLatBounds();
+      for (const group of groups.values()) bounds.extend(coaches[group[0]].point);
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.id = 'fit-coaches';
+      reset.textContent = 'Показать всех';
+      reset.hidden = true;
+      document.body.appendChild(reset);
+      function fit() {
+        const {clientWidth:w,clientHeight:h} = map.getContainer();
+        if (!w || !h) return;
+        reset.hidden = true;
+        if (groups.size === 1) {
+          map.jumpTo({center:coaches[0].point, zoom:15});
+          return;
+        }
+        const padding = Math.min(56, Math.floor(Math.min(w,h)/4));
+        map.fitBounds(bounds, {padding, maxZoom:15, duration:0});
+      }
+      reset.onclick = fit;
+      map.on('movestart', e => { if (e.originalEvent) reset.hidden = false; });
+      let resizeTimer;
+      map.on('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (reset.hidden && reset.isConnected) fit();
+        }, 130);
+      });
+      fit();
+    }
+    for (const group of groups.values()) {
+      const index = group[0], coach = coaches[index];
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = coach.exact ? 'pin' : 'pin metro';
+      pin.textContent = group.length > 1 ? String(group.length) : coach.initials;
+      pin.addEventListener('click', () => { location.href = 'svoymap://coach/' + group.join(','); });
+      new maplibregl.Marker({element:pin}).setLngLat(coach.point).addTo(map);
+      if(group.length===1 && coach.demo)pin.classList.add('demo');
+      pin.setAttribute('aria-label', group.map(i => coaches[i].name).join(', '));
+      if (group.length === 1) pins[index] = pin;
+    }
+    if (picker && picker.radius != null) {
+      const [lng,lat] = picker.point;
+      let radius = picker.radius;
+      function draw(fit=true){
+        const dy=radius/111.195, dx=dy/Math.cos(lat*Math.PI/180);
+        const ring=Array.from({length:96},(_,i)=>[lng+dx*Math.cos(i*Math.PI/48),lat+dy*Math.sin(i*Math.PI/48)]);
+        ring.push(ring[0]);
+        map.getSource('radius').setData({type:'Polygon',coordinates:[ring]});
+        if(fit) map.fitBounds([[lng-dx,lat-dy],[lng+dx,lat+dy]],{padding:25,duration:0});
+      }
+      window.setRadius=km=>{radius=km;if(map.getSource('radius'))draw()};
+      new maplibregl.Marker({color:'#ff903d'}).setLngLat(picker.point).addTo(map);
+      let firstStyle = true;
+      map.on('style.load',()=>{
+        map.addSource('radius',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+        map.addLayer({id:'area',type:'fill',source:'radius',paint:{'fill-color':'#ff903d','fill-opacity':0.16}});
+        map.addLayer({id:'edge',type:'line',source:'radius',paint:{'line-color':dark?'#ff9944':'#ac4308','line-width':2}});
+        draw(firstStyle);
+        firstStyle = false;
+      });
+      map.on('resize',()=>{if(map.getSource('radius'))draw()});
+    } else if (picker) {
+      const marker = new maplibregl.Marker({color: '#df6529'});
+      if (picker.selected) marker.setLngLat(picker.point).addTo(map);
+      map.on('click', ({lngLat}) => {
+        const lng = lngLat.wrap().lng, lat = lngLat.lat;
+        marker.setLngLat([lng, lat]).addTo(map);
+        location.href = 'svoymap://point/' + lat.toFixed(6) + '/' + lng.toFixed(6);
+      });
+    }
+    map.once('load', () => {
+      if(failed)return;
+      document.getElementById('status').hidden=true;
+      location.href = 'svoymap://ready';
+    });
+  } catch (error) { fail(); }
+}
+function setPortrait(index, data) {
+  if (!pins[index]) return;
+  const portrait = new Image();
+  portrait.alt = '';
+  portrait.onload = () => pins[index].replaceChildren(portrait);
+  portrait.src = data;
+}
+</script>

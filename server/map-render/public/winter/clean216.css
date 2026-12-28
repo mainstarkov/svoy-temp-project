@@ -1,0 +1,71 @@
+/* Public catalogue */
+:root:not([data-theme=dark],[data-landing-theme=dark]) body:not([data-admin-site]):has(.tempo-home,.search-wizard) {background:#f4f8fc!important}
+body .tempo-home:not(.trainer-home){padding-top:clamp(14px,2vw,28px);gap:clamp(26px,4vw,54px)}
+body:not([data-admin-site]) .tempo-home:not(.trainer-home) .tempo-cover>img{content:url(/map/winter/alpine216.webp)}
+body .tempo-home:not(.trainer-home) .tempo-cover{box-shadow:0 10px 28px #10254c12}
+.tempo-home:not(.trainer-home) .tempo-intro{padding:clamp(32px,3.7vw,52px)}
+.tempo-home .tempo-intro #main-title{letter-spacing:-.043em;font-size:clamp(42px,4.7vw,66px);margin:16px 0}
+.tempo-home .tempo-intro p{line-height:1.5;margin-bottom:22px;text-wrap:pretty}
+body .tempo-home .quick-sport :is(select,.tempo-action){min-height:50px;border-radius:14px;font-size:16px;box-shadow:none}
+body .tempo-home .tempo-intro .fox-link{background:transparent;color:#fff;border:0;padding:0;box-shadow:none;font-size:15px;margin-top:12px}
+body .tempo-home .tempo-head{align-items:center;gap:8px;margin-bottom:16px}
+body .tempo-home h2{letter-spacing:-.035em;font-size:clamp(24px,2.6vw,36px)}
+body .search-wizard .sport-options button{min-height:48px;border-radius:13px;line-height:1.22;overflow-wrap:anywhere}
+body .search-wizard .sport-options{gap:9px}
+body .search-wizard .sport-group{font-weight:700;margin:10px 0 3px}
+body :is(.search-wizard,.tempo-home) :is(a,button,input,select):focus-visible{outline:3px solid #4287de;outline-offset:2px}
+@media(max-width:720px){
+body .tempo-home:not(.trainer-home) .tempo-intro{padding:43% clamp(16px,5vw,26px) 14px}
+body .tempo-home:not(.trainer-home) .tempo-cover:before{background:linear-gradient(0deg,#10254c 2%,#10254cda 22%,transparent 49%)}
+body .tempo-home .tempo-intro #main-title{font-size:clamp(30px,9vw,46px);margin:10px 0}
+body .tempo-home .tempo-intro p{margin-bottom:16px}
+body .tempo-home .tempo-head{flex-flow:row wrap;margin-bottom:12px}
+body .tempo-home .tempo-head a{font-size:14px;min-height:36px}
+body .tempo-home .tempo-intro .fox-link{margin-top:6px}
+}
+#view .tempo-home:not(.trainer-home) .tempo-intro a.fox-link{background:#ffffff18!important;color:white!important;border-radius:12px;padding:3px 12px}
+@media(max-width:720px){body .tempo-home:not(.trainer-home) .tempo-intro{padding-top:49%}}
+
+/* Athlete landing */
+#view .svoy-public-main:has(.tempo-home:not(.trainer-home)){background:transparent!important}
+#view .tempo-home:not(.trainer-home) #faq{grid-template-columns:minmax(0,1fr);gap:clamp(14px,2vw,24px)}
+#view #faq summary{overflow-wrap:anywhere;cursor:pointer}
+#view .tempo-home #android [data-release-info]{font-size:14px;line-height:1.5;font-weight:700;opacity:1}
+#view .tempo-home #android .tempo-action{justify-content:center;max-width:100%;padding:12px 18px;gap:10px;text-align:center}
+@media(max-width:720px){
+ #view .tempo-home:not(.trainer-home){grid-template-columns:minmax(0,1fr)}
+ #view .tempo-home:not(.trainer-home) .tempo-cover{background:#10254c}
+ #view .tempo-home:not(.trainer-home) .tempo-cover>img{width:100%;height:auto;aspect-ratio:1.65;object-position:center 97%}
+ #view .tempo-home:not(.trainer-home) .tempo-cover:before{height:auto;bottom:auto;aspect-ratio:1.64;background:linear-gradient(transparent 56%,#10254c 99%)}
+ #view .tempo-home:not(.trainer-home) .tempo-intro{padding:51% 16px 18px}
+ #view .tempo-home .quick-sport>*{min-width:0;justify-content:center}
+ #view .tempo-home #faq summary{font-size:16px;padding:14px;gap:8px}
+ #view .tempo-home #android .tempo-action{width:100%}
+}
+@media(min-width:721px) and (max-width:1000px){
+ #view .tempo-home:not(.trainer-home) .quick-sport{flex-direction:column;max-width:265px}
+ #view .tempo-home:not(.trainer-home) .quick-sport>*{width:100%;justify-content:center}
+ #view .tempo-home:not(.trainer-home) .tempo-cover>img{width:60%}
+ #view .tempo-home:not(.trainer-home) .tempo-intro p{max-width:32ch}
+}
+
+/* One fixed frosted backdrop, independent of the content width. */
+html:root[data-landing-theme=dark] body:has(.tempo-home:not(.trainer-home)){
+ --app-card:#142942a6;
+ --app-border:#e1efff38;
+ --secondary:#e0eafa;
+ --ember:#ffb379;
+}
+html:root[data-landing-theme=dark] body:has(.tempo-home:not(.trainer-home))::before{
+ position:fixed;inset:-14px;pointer-events:none;
+ background:linear-gradient(#0b203baf,#081a34bd),url(/mountains.png) center/cover no-repeat!important;
+ filter:blur(6px);
+}
+html[data-landing-theme=dark] body:has(.tempo-home:not(.trainer-home))>header{
+ background:#10233ac9!important;backdrop-filter:blur(16px);
+}
+html[data-landing-theme=dark] #view .tempo-home:not(.trainer-home) :is(.tempo-pair>section,.tempo-route,#faq details){
+ background:#10243e80!important;border:1px solid #e1efff38;color:white!important;
+}
+html[data-landing-theme=dark] #view .tempo-home:not(.trainer-home) :is(.tempo-pair,.tempo-route,#faq) p{color:#e0eafa!important}
+html[data-landing-theme=dark] #view #android .tempo-action{background:#ff994e!important;color:#102341!important}

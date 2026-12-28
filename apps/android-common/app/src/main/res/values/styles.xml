@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SvoySharedTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F6F6F6</item>
+        <item name="android:statusBarColor">#F6F6F6</item>
+        <item name="android:navigationBarColor">#F6F6F6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#B63D08</item>
+    </style>
+    <style name="SvoyBaseTheme" parent="SvoySharedTheme"/>
+    <style name="CoachTheme" parent="SvoyBaseTheme"/>
+    <style name="SvoyDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/SvoyPanelMotion</item>
+        <item name="android:colorAccent">#B63D08</item>
+    </style>
+    <style name="SvoyDialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/SvoyPanelMotion</item>
+        <item name="android:colorAccent">#FFAD78</item>
+    </style>
+    <style name="TrainerDialogDark" parent="SvoyDialogDark">
+        <item name="android:colorAccent">#9BEDAB</item>
+    </style>
+    <style name="TrainerDialogLight" parent="SvoyDialogLight">
+        <item name="android:colorAccent">#28643E</item>
+    </style>
+    <style name="SvoyPanelMotion">
+        <item name="android:windowEnterAnimation">@anim/panel_enter</item>
+        <item name="android:windowExitAnimation">@anim/panel_exit</item>
+    </style>
+    <style name="FilterMotion">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/filter_exit</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="192" android:viewportHeight="192">
+    <path android:fillColor="@color/runner_color"
+        android:pathData="M132,28 C142,28 150,36 150,45 C150,55 142,63 132,63 C122,63 115,55 115,45 C115,36 122,28 132,28 Z"/>
+    <path android:fillColor="@color/runner_color"
+        android:pathData="M42,93 C50,73 65,58 83,58 C103,55 118,68 133,76 C144,82 153,79 165,70 C158,92 147,100 132,100 C114,101 100,89 86,81 C72,73 59,79 42,93 Z"/>
+    <path android:fillColor="@color/runner_color"
+        android:pathData="M24,160 C39,137 54,117 72,105 C90,94 104,95 119,103 C137,113 141,129 130,147 C128,129 118,118 105,117 C88,116 71,135 53,160 Z"/>
+</vector>

@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/coach_widget_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@drawable/coach_widget_background" android:padding="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Свой темп · Тренер" android:textColor="#FF9B4A" android:textStyle="bold"
+        android:textSize="13sp"/>
+    <TextView android:id="@+id/coach_widget_time" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp" android:maxLines="2"/>
+    <TextView android:id="@+id/coach_widget_requests" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:textColor="#CCDAF3" android:textSize="13sp" android:maxLines="1"/>
+</LinearLayout>

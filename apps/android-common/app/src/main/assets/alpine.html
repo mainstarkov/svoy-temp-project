@@ -1,0 +1,296 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путь недели</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#cbe1ff;font:700 16px system-ui;color:#122044}
+main{width:min(100%,520px);margin:auto;position:relative;background:url(alpine.png) top center/100% 100% no-repeat;aspect-ratio:2/3;font-size:min(4vw,21px)}
+header{padding:8px 4% 5px;background:linear-gradient(#e4f5ff,#cbe1ff)}
+.balance{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:480px;margin:auto;background:#ffffffed;border-radius:20px;padding:10px 16px;box-shadow:0 3px 9px #29497712}
+.total,.bonus{display:flex;align-items:center;gap:7px;min-width:0}
+.total{font-size:clamp(19px,5.6vw,24px);font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bonus{border-left:1px solid #d5e3f3;padding-left:clamp(10px,4vw,20px);color:#435978;font-size:14px;font-weight:600;line-height:1.2}
+.bonus b{font-size:17px;color:#a93e05;background:#ffecdb;border-radius:11px;padding:5px 8px;white-space:nowrap}
+.total svg{width:28px;height:28px;flex:none;filter:drop-shadow(0 2px 1px #e9751636)}
+@media(max-width:350px){.balance{padding:9px 10px}.bonus{font-size:13px}}
+h1{position:absolute;top:5%;left:7%;color:white;font-size:1.55em;line-height:1.25;margin:0;text-shadow:0 2px 6px #b64812}
+small{display:block;font-size:.68em;margin-top:3px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;border:none;font:inherit;padding:0}
+aside{position:absolute;right:3%;top:21%;display:grid;gap:.8em}
+aside a,.tag{background:#ffffffed;border-radius:1em;box-shadow:0 5px 12px #163c8036;text-align:center;padding:.5em;font-size:.89em}
+aside svg{display:block;width:2.45em;height:2.45em;margin:0 auto .12em;filter:drop-shadow(0 2px 1px #19285a20)}
+.node{position:absolute;display:flex;align-items:center;background:none;gap:.8em;height:3.3em;transform:translate(-1.85em,-50%)}
+.node b{width:3.7em;height:3.1em;background:linear-gradient(150deg,#cc9eff,#7040dc);border-radius:50%;box-shadow:inset 0 3px 4px #ffffffbb,0 6px #5427a5,0 12px 12px #253c7c70;display:grid;place-items:center}
+.node i{color:white;font:900 1.8em system-ui}
+.done b{background:linear-gradient(145deg,#53ebd7,#009b9d);box-shadow:inset 0 3px 4px #ffffffbb,0 6px #066e87,0 12px 12px #253c7c70}
+.quiz b{background:linear-gradient(145deg,#ffbc56,#ff6215);box-shadow:inset 0 3px 4px #ffe2aa,0 6px #c64b05,0 12px 12px #253c7c70}
+.tag{white-space:nowrap;padding:.45em .8em}
+#chest{position:absolute;top:69%;left:53%;width:36%;height:21%;background:transparent}
+#task{position:fixed;inset:0;background:#e6f2ff;z-index:5;padding:10vh 6%;text-align:center;overflow:auto}
+#task button{display:block;margin:14px auto;padding:16px;background:#fff;border-radius:18px;width:min(100%,380px)}
+#task button:first-child{background:#17274d;color:white}
+
+aside{width:20%;top:20%;gap:.55em}
+aside a{padding:.32em 0;font-size:.81em}
+.node{gap:.52em;font-size:.92em}
+#task{padding:5vh 6%;background:linear-gradient(#edf6fff2,#c7e1ffdc),url(alpine.png) center/cover}
+#task button{box-shadow:0 6px 16px #163c801c;color:#142653}
+#task button:first-child{color:white;margin-top:0}
+#task button:disabled{opacity:1}
+#task .right{background:#96efc6;color:#06482a}
+#task .wrong{background:#ffd5cc;color:#8b2217}
+#task #signal{width:min(57vw,230px);aspect-ratio:1;border-radius:50%;font-size:23px;background:#ff8842;color:#18284c;box-shadow:0 10px #d45c20,0 20px 35px #12376533;touch-action:manipulation}
+#task #signal.ready{background:#34e8ac;box-shadow:0 10px #078b74,0 0 0 12px #38d99b42}
+#task h2{font-size:clamp(20px,5vw,27px);margin:7vh auto 4vh}
+.quiz .tag{position:absolute;right:calc(100% + .6em);font-size:.82em}
+.node.locked b{background:linear-gradient(#9aaed2,#60789f);box-shadow:inset 0 3px 4px #ffffffbb,0 5px #435677}
+.node.current b{outline:3px solid white;outline-offset:3px;background:linear-gradient(#ffa244,#fa6615);box-shadow:0 6px #b64905,0 10px 24px #ff7b32aa}
+.node.done b{background:linear-gradient(#53ebd7,#009b9d);box-shadow:0 6px #066e87}
+@media (prefers-reduced-motion:no-preference){
+ .node b,aside a,#task button:not(#signal){transition:transform .19s cubic-bezier(.2,0,.15,1),background-color .19s,color .19s}
+ .node:active b,aside a:active,#task button:enabled:not(#signal):active{transform:translateY(2px) scale(.96);transition-duration:.085s}
+ #task:not([hidden]){animation:task-in .27s cubic-bezier(.25,.08,.17,1)}
+ @keyframes task-in{from{opacity:.35;transform:translateY(14px)}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .total svg{animation:shine 3.8s ease-in-out infinite}
+ .total:after{content:"✦";position:absolute;color:#ff9924;left:23px;top:-5px;font-size:13px;animation:sparkle 3.8s ease-in-out infinite}
+ @keyframes shine{0%,32%,100%{transform:none}12%{transform:rotate(-14deg) scale(1.17)}22%{transform:rotate(9deg) scale(1.07)}}
+ @keyframes sparkle{0%,32%,100%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:translateY(-3px) rotate(45deg)}}
+ .mission{animation:task-in .32s ease-out}
+ .won .prize{animation:shine 2.8s ease-in-out infinite}
+}
+.total{position:relative}
+#chest span{position:absolute;bottom:-6%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;background:#182e59;padding:.42em .85em;border:2px solid white;box-shadow:0 3px 8px #31568d42;border-radius:20px;font-size:.95em}
+#chest.won span{background:#08775e}
+#task.events{padding:10px 4% 24px}
+#task.events h2{margin:16px 0 8px}
+#task.events button{margin:10px auto;padding:13px}
+.mission{max-width:400px;margin:12px auto;padding:16px;border-radius:22px;background:#fff;box-shadow:0 6px 16px #163c8014;text-align:left}
+.mission h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prize{color:#a03900;white-space:nowrap;background:#fff0d9;padding:5px 9px;border-radius:14px;font-size:15px}
+.mission p,.events .dates{margin:8px 0;color:#465c7c;font-size:14px;font-weight:500;line-height:1.4}
+.mission progress{width:100%;height:10px;border:0;border-radius:8px;overflow:hidden;margin:8px 0;background:#e8eff9}
+.mission progress::-webkit-progress-bar{background:#e8eff9}
+.mission progress::-webkit-progress-value{background:#ff862c}
+.won progress::-webkit-progress-value{background:#0aa78f}
+.won .prize{color:#04644e;background:#d6faea}
+.mission strong{font-size:14px}
+#task.events .mission button{background:#ff9038;margin-bottom:0}
+#task.events .chestCard{background:linear-gradient(115deg,#18294c,#284c85);color:white}
+.chestCard p{color:#e2eeff}
+.chestCard:before{content:"";float:right;background:url(fox-team.webp) right center/400% 100%;width:82px;height:82px;margin-left:6px}
+.chestCard h3{flex-wrap:wrap}
+
+#task.events h2{margin:8px 0 12px}
+#task.events nav{display:flex;padding:4px;border-radius:17px;background:#d1e4fa;max-width:400px;margin:auto}
+#task.events nav button{margin:0;padding:11px 2px;background:none;color:#243c65;box-shadow:none;font-size:14px;border-radius:14px}
+#task.events nav button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #16468b21}
+aside a[href=events]{position:relative}
+aside a[data-left]:after{content:attr(data-left);position:absolute;top:-.3em;right:-.3em;background:#d84017;color:white;border:2px solid white;border-radius:50%;width:1.55em;line-height:1.55}
+
+#task.events .mission .claim{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(110deg,#ffac44,#ff8029);box-shadow:0 4px #d96017;margin-bottom:6px}
+.claim b{background:#fff5da;padding:4px 10px;border-radius:20px;color:#903600}
+#task.events .mission .receipt{margin-top:12px;padding:12px;background:#d7f6ec;color:#066349;border-radius:14px;display:flex;justify-content:space-between;font-size:15px}
+.receipt b{color:#095641}
+#task.events .mission .claim:disabled{opacity:.68}
+@media(prefers-reduced-motion:no-preference){.receipt{animation:task-in .38s ease-out}}
+</style>
+<header>
+  <div class="balance">
+    <div class="total"><svg viewBox="0 0 24 24" role="img" aria-label="Звёзды"><defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffb632"/><stop offset="1" stop-color="#ff6c17"/></linearGradient></defs><path fill="url(#sun)" stroke="#ff8a20" stroke-linejoin="round" stroke-width="1.6" d="M12 2l3.2 6.4 7.1 1-5.15 5 1.2 7.1L12 18.2l-6.35 3.3 1.2-7.1-5.15-5 7.1-1z"/></svg><span id="points"></span></div>
+    <div class="bonus"><b>+10</b> <span>за тренировку</span></div>
+  </div>
+</header>
+<main><h1></h1><aside><a href="events"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="4" y="7" width="32" height="30" rx="8" fill="#ff7724"/><rect x="7" y="16" width="26" height="18" rx="5" fill="#fff5e8"/><path d="M13 5v6M27 5v6" stroke="#1c3663" stroke-width="4" stroke-linecap="round"/><path d="M20 17l2.4 5 5.6.7-4 4 1 5.4-5-2.6-5 2.6 1-5.4-4-4 5.6-.7Z" fill="#ff7624"/></svg>События</a><a href="play"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M12 9h16q6 0 8 9l2 11q0 10-8 5l-6-6h-8l-6 6q-8 5-8-5l2-11q2-9 8-9" fill="#5932b1"/><path d="M12 6h16q6 0 8 9l2 11q0 10-8 5l-6-6h-8l-6 6q-8 5-8-5l2-11q2-9 8-9" fill="#8653f6"/><path d="M9 17h9m-4.5-4.5v9" stroke="white" stroke-width="3.6" stroke-linecap="round"/><circle cx="29" cy="14" r="2.6" fill="#ffcf84"/><circle cx="25" cy="20" r="2.6" fill="#9affea"/></svg>Кёрлинг</a></aside>
+<button id="chest" aria-label="Сундук недели"></button></main><section id="task" hidden></section>
+<script>
+const q=new URLSearchParams(location.search), n=Number(q.get('done')), goal=3;
+const day=new Date(Date.now()+10800000);
+day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
+const end=new Date(day);end.setUTCDate(day.getUTCDate()+6);
+const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
+const range=(day.getUTCMonth()===end.getUTCMonth()?day.getUTCDate():fmt(day))+'–'+fmt(end);
+document.querySelector('h1').innerHTML=range+'<small>'+(q.has('done')?n+' из 3 тренировок':'Цель · 3 тренировки')+'</small>';
+const claimed=JSON.parse(q.get('claims')||'{}');
+const manual=!!q.get('claims');
+const pending=new Set();
+let currentEvents;
+function claimResult(id,balance,error){
+ pending.delete(id);
+ if(balance==null){
+   const b=task.querySelector('[data-claim="'+id+'"]');
+   if(b){b.disabled=false;b.textContent='Повторить';b.previousElementSibling.textContent=error||'Обнови задания'}
+   return;
+ }
+ claimed[id]=true;
+ document.querySelector('#points').textContent=Number(balance).toLocaleString('ru-RU');
+ renderSteps();
+ if(!task.hidden&&task.classList.contains('events')){
+   const offset=task.scrollTop;eventsPage(...currentEvents);task.scrollTop=offset;
+ }
+}
+const stars=q.get('stars');
+document.querySelector('#points').textContent=stars && /^\d+$/.test(stars)?Number(stars).toLocaleString('ru-RU'):'—';
+const task=document.querySelector('#task');
+let timer;
+function show(title){
+ task.className="";task.scrollTop=0;
+ clearTimeout(timer);task.hidden=false;task.innerHTML='<button onclick="showBack()">‹ Путь недели</button><h2>'+title+'</h2>';
+}
+function showBack(){clearTimeout(timer);task.hidden=true}
+function backToTrail(){if(task.hidden)return false;showBack();return true}
+function quiz(){
+ const questions=[['Сколько игроков в баскетбольной команде на площадке?',5,6,7],['Сколько колец на олимпийском флаге?',5,4,6],['Сколько минут длится тайм в футболе?',45,30,40]];
+ const [title,correct,...others]=questions[Math.floor(Math.random()*questions.length)];
+ show(title);
+ let left=30;
+ const time=document.createElement('p');task.append(time);
+ function tick(){time.textContent=left+' с';if(!left--)show('Время вышло');else timer=setTimeout(tick,1000)}
+ tick();
+ others.splice(Math.floor(Math.random()*3),0,correct);
+ for(const answer of others){
+   const b=document.createElement('button');b.textContent=answer;b.className='answer';
+   b.onclick=()=>{
+     clearTimeout(timer);
+     for(const option of task.querySelectorAll('.answer')){
+       option.disabled=true;
+       if(Number(option.textContent)===correct)option.classList.add('right');
+     }
+     if(answer!==correct)b.classList.add('wrong');else complete(1);
+     time.textContent=answer===correct?'Верно!':'Правильный ответ — '+correct;
+     button('Ещё вопрос',quiz);
+   };
+   task.append(b);
+ }
+}
+function button(label,action){
+ const b=document.createElement('button');b.textContent=label;b.onclick=action;task.append(b);return b
+}
+function reaction(){
+ const times=[];
+ function round(){
+   show('Реакция · '+(times.length+1)+' из 3');
+   const note=document.createElement('p');task.append(note);
+   note.textContent='Коснись круга, когда он станет зелёным';
+   let start;
+   const b=button('Жди…',()=>{
+     clearTimeout(timer);
+     if(!start){show('Фальстарт');button('Повторить попытку',round);return}
+     times.push(Math.round(performance.now()-start));
+     if(times.length<3){show(times[times.length-1]+' мс');button('Следующая попытка',round);return}
+     complete(2);
+     show('В среднем '+Math.round(times.reduce((a,b)=>a+b)/3)+' мс');
+     task.append('Лучшее время · '+Math.min(...times)+' мс');button('Ещё раз',reaction);
+   });
+   b.id='signal';
+   timer=setTimeout(()=>{b.className='ready';b.textContent='Жми!';start=performance.now()},1300+Math.random()*2400);
+ }
+ round();
+}
+const key='weekly-'+(q.get('owner')||'guest')+'-'+day.toISOString().slice(0,10);
+let extras=0;
+try{extras=Number(localStorage.getItem(key))||0}catch{}
+function complete(flag){
+ extras|=flag;
+ try{localStorage.setItem(key,String(extras))}catch{}
+ renderSteps();
+}
+function workout(i){if(n>=i)show('Тренировка '+i+' завершена · +10 ★');else navigate('training')}
+function renderSteps(){
+ const steps=[
+  [44,26,'1','',n>=1,()=>workout(1)],
+  [24,33,'2','',n>=2,()=>workout(2)],
+  [65,40,'⏱','Квиз · 30 с',extras&1,quiz],
+  [26,51,'⚡','На реакцию',extras&2,reaction],
+  [49,61,'3','Тренировка',n>=3,()=>workout(3)]
+ ];
+ const next=steps.findIndex(s=>!s[4]);
+ const names=['пройдите первую тренировку','пройдите вторую тренировку','ответьте правильно на вопрос','завершите тест реакции','пройдите третью тренировку'];
+ document.querySelectorAll('.node').forEach(el=>el.remove());
+ steps.forEach(([x,y,mark,label,done,action],i)=>{
+   const el=document.createElement('button');
+   const locked=next>=0&&i>next;
+   el.className='node '+(i===2?'quiz ':'')+(locked?'locked':done?'done':'current');
+   el.style.left=x+'%';el.style.top=y+'%';
+   el.innerHTML='<b><i>'+(done&&!locked?'✓':mark)+'</i></b>'+(label?'<span class="tag">'+label+'</span>':'');
+   el.setAttribute('aria-label',(label||'Тренировка '+mark)+(locked?' · закрыто':done?' · выполнено':' · текущий шаг'));
+   el.onclick=locked?()=>show('Сначала '+names[next]):action;
+   document.querySelector('main').append(el);
+ });
+ const chest=document.querySelector('#chest');
+ if(available){
+   chest.innerHTML='<span>'+(claimed.chest?'Получено':won&&manual?'Забрать':'+100 ★')+'</span>';
+   chest.classList.toggle('won',won);
+ }
+ chest.onclick=()=>eventsPage(true);
+}
+const best=Number(q.get('best')??-1),available=best>=0,won=q.get('chest')==='true';
+const dated=!!q.get('date'),rounds=+q.get('rounds'),centers=+q.get('centers'),month=+q.get('month');
+const leftDaily=Number(rounds<1)+Number(centers<10);
+if(dated&&leftDaily)document.querySelector('a[href=events]').dataset.left=leftDaily;
+function eventsPage(chestFirst=false,period=chestFirst||!dated?'week':'day'){
+ currentEvents=[chestFirst,period];
+ show(chestFirst?'Сундук недели':'События');
+ task.className='events';
+ if(dated){
+    const tabs=document.createElement('nav');tabs.setAttribute('aria-label','Период заданий');
+    for(const [key,title] of [['day','День'],['week','Неделя'],['month','Месяц']]){
+      const tab=button(title,()=>eventsPage(false,key));tab.setAttribute('aria-pressed',String(period===key));tabs.append(tab);
+    }
+    task.append(tabs);
+ }
+ const date=document.createElement('p');date.className='dates';
+ const today=new Date(q.get('date')+'T00:00:00Z');
+ date.textContent=period==='day'?fmt(today)+' · до 23:59 МСК':period==='month'?'До '+fmt(new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+1,0)))+' · 23:59 МСК':range+' · до воскресенья, 23:59 МСК';task.append(date);
+ if(!available){date.textContent='Сервер пока не поддерживает задания недели. Звёзды за тренировки начисляются как обычно.';button('Играть в кёрлинг',()=>navigate('play'));return}
+ function mission(id,title,reward,desc,current,max,caption,earned,kind){
+   const el=document.createElement('article');
+   el.className='mission '+kind+(earned?' won':'');
+   el.innerHTML='<h3>'+title+'<span class="prize">'+'+'+reward+' ★</span></h3><p>'+desc+'</p><progress aria-label="'+title+'" max="'+max+'" value="'+Math.min(current,max)+'"></progress><strong>'+caption+'</strong>';
+   if(id&&earned){
+     el.querySelector('.prize').remove();
+     if(!manual||claimed[id]){
+       const receipt=document.createElement('div');receipt.className='receipt';
+       receipt.innerHTML='<span>Получено</span><b>+'+reward+' ★</b>';el.append(receipt);
+     }else{
+       const take=button('',()=>{
+         if(pending.has(id))return;
+         pending.add(id);take.disabled=true;take.textContent='Получаем…';navigate('claim-'+id);
+       });
+       take.dataset.claim=id;take.disabled=pending.has(id);
+       take.innerHTML='Забрать <b>+'+reward+' ★</b>';take.className='claim';el.append(take);
+     }
+   }
+   task.append(el);return el;
+ }
+ function chest(){
+    const count=Math.min(3,n)+(best>=700?1:0);
+    const card=mission('chest','Сундук недели',100,won?'Все условия выполнены!':'Заверши 3 тренировки и набери 700 очков за раунд.',count,4,won?'4 из 4':'Выполнено · '+count+' из 4',won,'chestCard');
+    if(claimed.chest)card.append(button('Общий рейтинг',()=>navigate('ranking')));
+ }
+ if(period==='day'){
+   mission('round','Первый раунд',2,'Закончи одну партию в кёрлинг. Всего пять бросков, результат любой.',rounds,1,rounds?'Выполнено':'Раунды · 0 из 1',rounds>=1,'');
+   const target=mission('centers','Точно в центр',5,'Попади в центр 10 раз. Суммируем попадания за все завершённые раунды сегодня, включая золотую мишень.',centers,10,'Попадания · '+centers+' / 10',centers>=10,'');
+   target.append(button('Играть в кёрлинг',()=>navigate('play')));
+ }else if(period==='month'){
+   const card=mission('month','15 тренировок',200,'Заверши 15 тренировок за календарный месяц. Записи без посещения не считаются.',month,15,'Завершено · '+month+' / 15',month>=15,'chestCard');
+   if(month<15||claimed.month)card.append(button(month>=15?'Общий рейтинг':'Найти тренера',()=>navigate(month>=15?'ranking':'training')));
+ }else{
+ if(chestFirst)chest();
+ const game=mission('game','Кёрлинг · 700+',10,'Набери 700 очков за 5 бросков. Золотая мишень появляется каждый десятый бросок. Попади в неё и дважды в центр: 500 + 100 + 100.',best,700,'Лучший раунд · '+best+' / 700',best>=700,'');
+ if(best<700||claimed.game)game.append(button(best>=700?'Сыграть ещё':'Играть в кёрлинг',()=>navigate('play')));
+ const workouts=mission('','Тренировки',10,'За каждую завершённую тренировку',n,3,'Для сундука · '+Math.min(n,3)+' из 3',n>=3,'');
+ if(n<3)workouts.append(button('Найти тренера',()=>navigate('training')));
+ if(!chestFirst)chest();
+ }
+ const note=document.createElement('p');note.className='dates';note.textContent=manual?'Забери награды до конца периода. За тренировки звёзды начисляются автоматически.':'Звёзды начисляются автоматически.';task.append(note);
+ task.scrollTop=0;
+}
+renderSteps();
+for(const a of document.links)a.onclick=e=>{e.preventDefault();navigate(a.getAttribute('href'))};
+function navigate(id){
+ if(id==='events'){eventsPage();return}
+ if(q.has('native'))location.href=id;
+ else parent.postMessage('alpine:'+id,location.origin);
+}
+</script></html>

@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+def coachEdition = providers.gradleProperty("coachEdition").map { it.toBoolean() }.orElse(false).get()
+
+android {
+    namespace 'ru.svoytemp.coach'
+    compileSdk 35
+    sourceSets.main.res.srcDir(coachEdition ? 'src/coach/res' : 'src/athlete/res')
+    buildFeatures { buildConfig = true }
+    buildTypes {
+        release {
+            // Keep the installed APK certificate so existing users can update.
+            signingConfig signingConfigs.debug
+        }
+    }
+    defaultConfig {
+        testInstrumentationRunner "ru.svoytemp.coach.WidgetTest"
+        applicationId coachEdition ? "ru.svoytemp.coach" : "ru.svoytemp.app"
+        def authScheme = coachEdition ? "svoytemp-coach" : "svoytemp-app"
+        manifestPlaceholders = [authScheme: authScheme, widgetInfo: '@xml/tempo_widget']
+        buildConfigField 'boolean', 'COACH_EDITION', coachEdition.toString()
+        buildConfigField 'String', 'AUTH_SCHEME', '"' + authScheme + '"'
+        resValue 'color', 'runner_color', coachEdition ? '#9BEDAB' : '#FF791F'
+        resValue 'string', 'app_name', coachEdition ? 'Тренерская' : 'Свой темп'
+        minSdk 26
+        targetSdk 34
+        versionCode 227
+        versionName '1.50.5'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.2.0'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+}
+
+// Share the interactive station map and directory with the site, including offline.
+def metroAssets = layout.buildDirectory.dir('generated/metroAssets')
+def packageMetro = tasks.register('packageMetro', Sync) {
+    from('../../../server/svoy-temp-repo/aspart-house') {
+        include 'metro.json', 'metro-points.json', 'metro-map.html', 'metro-scheme.webp'
+    }
+    into metroAssets
+}
+android.sourceSets.main.assets.srcDir(metroAssets)
+tasks.named('preBuild').configure { dependsOn packageMetro }

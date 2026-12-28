@@ -1,0 +1,15 @@
+html:root[data-coach-auth-theme]{
+ --coach-auth-action:#ff903e;--coach-auth-on-action:#132644;
+ --coach-auth-link:#ab3d05;--coach-auth-page:#eaf4ff;--coach-auth-card:#fff;
+ --coach-auth-field:#f3f8ff;--coach-auth-text:#142944;--coach-auth-muted:#445f78;--coach-auth-border:#c9dcf1;
+}
+html:root[data-coach-auth-theme=dark]{--coach-auth-card:#152840;--coach-auth-field:#0e2035;--coach-auth-text:#eef5ff;--coach-auth-page:#10203a;--coach-auth-link:#ffb378;--coach-auth-muted:#bacce0;--coach-auth-border:#30435c}
+html[data-coach-auth-theme] #root .bg-auth-white {background:linear-gradient(color-mix(in srgb,var(--coach-auth-page) 55%,transparent),color-mix(in srgb,var(--coach-auth-page) 35%,transparent)),url(/mountains.png) center/cover fixed}
+html[data-coach-auth-theme] #root header a>span:first-child{background:url(/app-icon-192.png) center/contain no-repeat}
+#root header a>span:first-child i{visibility:hidden}
+html[data-coach-auth-theme] #root main form{max-width:480px;justify-content:start;padding:clamp(12px,4vw,22px);background:var(--coach-auth-card);border-radius:25px;flex:none;margin-bottom:32px;gap:18px;box-shadow:0 12px 40px #153d631c}
+html[data-coach-auth-theme] #root main form>div:first-child>div:first-child{background:transparent;padding:0;box-shadow:none;border:none}
+html[data-coach-auth-theme] #root main form:has(input[type=email])::before{content:"Тренерская";display:flex;align-items:center;min-height:96px;font-size:clamp(19px,5vw,27px);font-weight:800;color:white;padding-left:17px;border-radius:18px;background:linear-gradient(110deg,#112c58,#2468ae)}
+html[data-coach-auth-theme] #root main form:has(input[type=email]){position:relative}
+html[data-coach-auth-theme] #root main form:has(input[type=email])::after{content:'';position:absolute;top:calc(clamp(12px,4vw,22px) + 3px);right:calc(clamp(12px,4vw,22px) + 6px);width:min(24%,90px);aspect-ratio:1;background:url(/fox-team.webp) 66.667% center/400% 100% no-repeat;pointer-events:none}
+html[data-coach-auth-theme] #root main .line-method-panel{background:var(--coach-auth-card)!important;border-radius:16px}

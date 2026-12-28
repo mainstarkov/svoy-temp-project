@@ -1,0 +1,17 @@
+[Unit]
+Description=Svoy Temp Moscow map
+After=network.target
+[Service]
+User=svoy-tiles
+Group=svoy-tiles
+ExecStart=/opt/svoy-temp/svoy-tiles
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+MemoryMax=128M
+[Install]
+WantedBy=multi-user.target

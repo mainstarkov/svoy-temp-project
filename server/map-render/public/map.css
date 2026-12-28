@@ -1,0 +1,10 @@
+:root{color-scheme:light dark;--accent:#a93810;--bg:#faf8f6;--ink:#221c18}
+@media(prefers-color-scheme:dark){:root{--accent:#ff9b67;--bg:#171514;--ink:#f7f1ed}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(800px,calc(100% - 32px));margin:24px auto}
+a{color:var(--accent)}
+h1{font-size:clamp(1.45rem,5vw,2.4rem);line-height:1.15;margin:18px 0}
+figure{margin:0}
+.map{position:relative;overflow:hidden;border-radius:16px;background:#d9d4cf;height:clamp(320px,64dvh,620px)}
+.marker{position:absolute;transform:translate(-50%,-50%);border:2px solid #a93810;border-radius:50%;background:#fff2e9;color:#642b14;min-width:32px;min-height:32px;font:bold .8rem system-ui;cursor:pointer;pointer-events:auto}
+.marker:focus-visible{outline:2px solid #1267cf;outline-offset:3px}

@@ -1,0 +1,13 @@
+.env*
+*.db
+*.db-wal
+*.db-shm
+accounts.json
+local.properties
+.gradle/
+build/
+*.apk
+*.keystore
+*.jks
+.DS_Store
+aspart-house/download/

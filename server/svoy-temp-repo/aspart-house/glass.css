@@ -1,0 +1,638 @@
+/* Running lanes over a light sky. All surfaces have a solid fallback. */
+html:root body:not([data-admin-site]):not([data-admin-profile]){
+  --pin-ink:#087344;--haze:#eaf3ff;--dawn:#ffbb8b91;--tide:#68e0d194;--iris:#a098ff78;
+  --sheet:#fafffff0;--rim:#ffffffcf;--deep:#13284a;--sub:#405775;--lane:#ffffff8a;--lift:#253b701a;
+  --field-glass:#ffffffa8;--accent-glass:#007369;
+  background:var(--haze)!important;
+}
+html:root:is([data-theme=dark],[data-landing-theme=dark]) body:not([data-admin-site]):not([data-admin-profile]){
+  --pin-ink:#84efb0;--haze:#0b152d;--dawn:#fc895f42;--tide:#16787e91;--iris:#544aae93;
+  --sheet:#13223af5;--rim:#c4e3ff38;--deep:#f6f9ff;--sub:#c0d0e7;--lane:#b1daff20;--lift:#0003;
+  --field-glass:#08173599;--accent-glass:#72edce;
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+  html:root body:not([data-admin-site]):not([data-admin-profile]){--sheet:#f9fcffb8}
+  html:root:is([data-theme=dark],[data-landing-theme=dark]) body:not([data-admin-site]):not([data-admin-profile]){--sheet:#12213dc9}
+}
+html:root body:not([data-admin-site]):not([data-admin-profile])::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    repeating-radial-gradient(ellipse 75% 88% at -10% 112%,transparent 0 57%,var(--lane) 57.1% 57.24%,transparent 57.36% 60%,var(--lane) 60.1% 60.24%,transparent 60.38% 63%,var(--lane) 63.1% 63.24%,transparent 63.4% 100%),
+    radial-gradient(ellipse 60% 65% at 92% 10%,var(--iris),transparent),
+    radial-gradient(ellipse 43% 70% at 0% 40%,var(--tide),transparent),
+    radial-gradient(ellipse 62% 65% at 85% 104%,var(--dawn),transparent),var(--haze)!important;
+}
+html:root body:not([data-admin-site]):not([data-admin-profile]) :is(main>section[aria-labelledby=auth-title],#view .search-wizard,#view .search-panel,#view .app-home-card,#view .workspace-settings>article,#view .dashboard-head,#view .request-grid>article,#view .catalog-grid>article,#view .tempo-faq details,#view .coach-step),
+html:root body:not([data-admin-site]):not([data-admin-profile])>header{
+  background:var(--sheet)!important;
+  border-color:var(--rim)!important;
+  box-shadow:inset 0 1px var(--rim),0 12px 40px var(--lift)!important;
+  -webkit-backdrop-filter:blur(21px) saturate(130%);backdrop-filter:blur(21px) saturate(130%);
+  color:var(--deep)!important;
+}
+html:root body:not([data-admin-site]) #view .app-home .today-link,
+html:root body.auth-page .auth-welcome{
+  background:radial-gradient(ellipse at 86% 100%,#1b968f,transparent 58%),linear-gradient(112deg,#11284e 18%,#434083)!important;
+  border:1px solid #ffffff50;box-shadow:0 10px 24px #172f651a;
+}
+html:root body.auth-page{
+  --muted:var(--sub);--ink:var(--deep);--field:var(--field-glass);--card:var(--sheet);--action:var(--accent-glass);
+}
+html:root body.auth-page main section{border-radius:30px}
+html:root body.auth-page main section #auth-title::before{display:none}
+html:root body.auth-page main section #description{color:var(--sub);font-weight:550;line-height:1.55}
+html:root body.auth-page main section :is(.primary,#options button:first-child),
+html:root body:not([data-admin-site]) #view :is(.coach-step-actions,.search-wizard) .primary{
+  background:linear-gradient(105deg,#ff994d,#ffb66c)!important;color:#13274a!important;
+  border:1px solid #ffc695!important;box-shadow:0 6px 16px #f07b2524;border-radius:16px;
+}
+html:root body.auth-page main section :is(a.switch,a.back,#auth-modes a){color:var(--deep)}
+html:root body.auth-page #auth-modes{background:var(--field-glass);border:1px solid var(--rim)}
+html:root body.auth-page #auth-modes a[aria-current]{background:#162e57!important;color:white!important}
+#stages{display:flex;gap:8px;margin:6px 0 16px}
+#stages span{min-width:0;flex:1;font-size:clamp(.7rem,3vw,.83rem);font-weight:800;color:var(--sub)}
+#stages span::after{content:'';display:block;margin-top:6px;height:5px;border-radius:4px;background:#8597b449}
+#stages .passed::after{background:#1bbaa5}
+#stages [aria-current]::after{background:#ff953f}
+#stages [aria-current]{color:var(--deep)}
+#view .coach-progress,html:root body[data-workspace] #view .search-step-heading{
+  display:flex;align-items:center;gap:14px;padding:8px;border-radius:20px;
+  background:linear-gradient(110deg,#142e56,#265578 66%,#16746e);color:white;
+}
+#view .coach-progress{padding:16px;margin-bottom:14px}
+#view .coach-progress span{white-space:nowrap;color:white}
+#view .coach-progress progress{accent-color:#ffaa5d;width:100%;height:9px;border:none;border-radius:8px;overflow:hidden}
+#view .coach-progress progress::-webkit-progress-bar{background:#fff3}
+#view .coach-progress progress::-webkit-progress-value{background:#ffaa5d;border-radius:6px}
+html:root body[data-workspace] #view .search-step-heading .search-step-label{color:white!important;background:#ffffff1a!important;border-radius:14px;padding:8px 14px;margin:0 0 0 auto}
+#factor,#options,#number,#number fieldset,#pairing{display:grid;gap:12px;min-width:0}
+#options:empty{display:none}
+#number fieldset{margin:0;padding:8px 0;border:none;gap:2px}
+#number fieldset label{display:flex;gap:10px;align-items:center;min-height:44px}
+#number fieldset input{width:20px;min-height:20px;height:20px;accent-color:var(--accent-glass)}
+#factor :is(button,a){font:inherit;font-weight:750;min-height:46px;color:var(--deep)}
+#factor #restart{border:none;background:none;box-shadow:none}
+#factor :is(#dial,#pairing){text-align:center}
+#factor #dial{font-size:1.45rem;color:var(--accent-glass)}
+#pairing strong{font:600 1rem/1.5 monospace;overflow-wrap:anywhere;user-select:all}
+#pairing img,#phone-image{width:min(100%,240px);margin:auto;border-radius:14px}
+#pairing img{width:min(100%,200px)}
+html:root body.auth-page main section form :is(label,.pin){min-width:0}
+.pin{display:flex;position:relative;gap:clamp(4px,1.3vw,9px);margin:7px 0}
+html:root body.auth-page main section .pin input{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;z-index:1;font-size:18px;
+}
+.pin i{
+  display:grid;place-items:center;flex:1;aspect-ratio:1;min-height:42px;
+  background:var(--field-glass);border:1px solid #739ac570;border-radius:13px;
+  color:var(--pin-ink);font:800 clamp(1.25rem,5vw,1.6rem)/1.1 Manrope,system-ui,sans-serif;
+}
+.pin:focus-within i.next,.pin:focus-within:has(input:valid) i:last-child{outline:2px solid var(--accent-glass);outline-offset:-1px}
+#factor [hidden],#number [hidden],#factor[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+ .pin i:not(:empty){animation:entered .16s ease-out}
+ @keyframes entered{from{transform:translateY(3px);opacity:.5}}
+}
+
+.pin:has(input[aria-invalid=true]) i{border-color:#e1574d;color:#b8382d}
+html[data-theme=dark] .pin:has(input[aria-invalid=true]) i{color:#ffb1a6}
+html:root body.auth-page #factor #number fieldset label:has(input:checked){color:var(--accent-glass)}
+/* Use the sports photos declared by each page. */
+html:root body:not([data-admin-site]) :is(.tempo-home .tempo-cover,.coach-entry,.athlete-home-hero)>img{
+  content:normal;object-position:center 38%;
+}
+html:root body.coach-studio .coach-entry-copy{
+  background:radial-gradient(ellipse at 10% 110%,#137672,transparent 58%),linear-gradient(135deg,#10264f,#283466);
+}
+html:root body.coach-studio .coach-entry-actions a:first-child{
+  color:#11254a;background:#ffab64;border-color:#ffc088;
+}
+html:root body.coach-studio .coach-entry p{color:#dbeaff}
+html:root body.coach-studio .coach-entry .coach-entry-label{color:#94f3d9}
+html:root body.coach-studio :is(.coach-entry-features article,.coach-landing-faq details),
+html:root body:not([data-admin-site]) #view .tempo-home details{
+  background:var(--sheet)!important;color:var(--deep)!important;
+  border:1px solid var(--rim);box-shadow:0 12px 30px var(--lift);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+html:root body.coach-studio .coach-entry-features article p{color:var(--sub)}
+
+/* Android access flow */
+html:root body.auth-page main>section {
+  --edge:clamp(18px,5vw,32px);padding:0 var(--edge) 26px;overflow:hidden;
+  background:var(--card);box-shadow:0 20px 60px #10274929;
+}
+.auth-page .access-bar,.auth-page .intro-scene{margin-inline:calc(-1 * var(--edge))}
+.access-bar{display:flex;align-items:center;background:#143568;color:white;padding:6px}
+.access-bar :is(#access-back,a){display:grid;place-items:center;background:none;border:none;color:white;width:44px;height:44px;padding:0;text-decoration:none;font-size:26px}
+#access-back:disabled{visibility:hidden}
+.access-bar #stages{flex:1;margin:0;justify-content:center;gap:18px;font-weight:800}
+.access-bar #stages span{position:relative;display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;color:white;background:#294c78;border:1px solid #7898bc;font-size:14px}
+.access-bar #stages span::after{display:none}
+.access-bar #stages span+span::before{content:"";position:absolute;right:100%;width:20px;height:2px;background:#557599}
+.access-bar #stages span.passed{background:#61dfbd;color:#102747;border-color:transparent}
+.access-bar #stages span[aria-current]{background:#ff913f;color:#102747;border-color:transparent}
+
+.access-bar #stages .passed+span::before{background:#61dfbd!important}
+.auth-page .intro-scene{display:flex;align-items:center;min-height:195px;padding:24px var(--edge);background:linear-gradient(#14356877,#14356805),url(/winter-valley.webp) center/cover}
+html:root body.auth-page main section .intro-scene #description{flex:1;margin:0;color:#102747;background:white;border-radius:18px;font-size:15px;font-weight:700;line-height:1.42}
+html:root body.auth-page .intro-scene #description::before{color:#ae430a}
+.intro-scene::after{content:"";flex:0 0 31%;aspect-ratio:1;background:url(/fox-team.webp) left center/400% 100% no-repeat}
+[data-access="2"] .intro-scene::after{background-position:33.333% center}
+[data-access="3"] .intro-scene::after{background-position:66.667% center}
+[data-access="4"] .intro-scene::after{background-position:right center}
+html:root body.auth-page main section #auth-title{font-size:clamp(21px,5vw,26px);margin:22px 0 16px;line-height:1.2;padding:0;background:none;color:var(--ink)}
+html:root body.auth-page #auth-modes:not([hidden]){display:block;margin:14px 0 0;border:none;background:none;padding:0}
+html:root body.auth-page #auth-modes a:not([hidden]){display:flex;align-items:center;justify-content:center;background:#deecff;color:#143568;min-height:50px;border-radius:15px}
+.auth-page [hidden]{display:none!important}
+html:root body.auth-page main section :is(#switch-mode,.primary){display:flex;justify-content:center;align-items:center;min-height:52px;background:#ff913f!important;color:#102747!important;font-weight:800;border-radius:15px;text-decoration:none}
+@media(max-width:540px){
+html:root body.auth-page header{display:none}
+html:root body.auth-page main{padding:0}
+html:root body.auth-page main>section{min-height:100dvh;width:100%;border:0;border-radius:0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){.intro-scene::after{animation:welcome-fox .4s ease-out}}
+
+.access-bar #auth-theme{background:transparent;color:white;border:0;margin:0}
+.access-bar #access-back:disabled{display:none}
+.access-bar:has(#access-back:not(:disabled)) #auth-theme{display:none}
+@media(min-width:541px){.access-bar #access-back:disabled{display:block}}
+@media(max-width:350px){.access-bar #stages{gap:12px}.access-bar #stages span+span::before{width:14px}}
+html:root body.auth-page main section #auth-modes[hidden],
+html:root body.auth-page main section #switch-mode[hidden],
+html:root body.auth-page main section .primary[hidden]{display:none!important}
+html:root[data-mountains] body[data-workspace=account]:not([data-admin-site]):not([data-admin-profile])::before{
+ background:linear-gradient(var(--lane),transparent),url(/mountains.png) center/cover no-repeat!important;
+}
+html:root[data-mountains]:is([data-theme=dark],[data-landing-theme=dark]) body[data-workspace=account]:not([data-admin-site]):not([data-admin-profile])::before{filter:brightness(.34)}
+/* The landscape and the motion settings are independent. */
+html:root:not([data-mountains]) body[data-workspace=account]:not([data-admin-site]):not([data-admin-profile])::before{background:var(--haze)!important}
+html:root[data-landing-theme=dark] body[data-workspace=account]:not([data-admin-site]){
+ --app-card:#142942ec;--sheet:#142942e3;--app-secondary:#bfd3ed;--app-border:#ffffff24;
+ --app-text:#f6f9ff;--app-action:#ffb579;
+}
+html:root body[data-workspace=account]:not([data-admin-site]) #view :is(.app-home,.trail):has(>.season-card){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;
+}
+html:root body[data-workspace=account]:not([data-admin-site]) #view :is(.app-home,.trail):has(>.season-card)>:not(h1){
+ margin-block:0;min-width:0;width:100%;max-width:none;box-sizing:border-box;grid-column:1;
+}
+html:root body[data-workspace=account] #view .season-card{
+ --edge:#112d56;--sky:#195297;--button:#ffa64c;--cta:#10264a;--snow-scene:none;
+ display:grid;position:relative;grid-template-columns:minmax(0,1fr) clamp(78px,27%,132px);align-items:center;
+ gap:4px;min-height:132px;padding:22px 10px 14px clamp(14px,4vw,24px);overflow:hidden;
+ border:1px solid #ffffff36;border-radius:22px;box-shadow:0 6px 16px #112c5520;
+ background:linear-gradient(104deg,var(--edge),var(--sky) 40%,#1f407214 86%),var(--snow-scene) center 63% /cover,#62a0d4;
+ text-decoration:none;color:white;text-align:left;
+}
+html[data-mountains] body[data-workspace=account] #view .season-card:is(.cool,.ice){--snow-scene:url(/winter-valley.webp)}
+html:root body[data-workspace=account] #view .season-card.cool{--edge:#083c42;--sky:#086364;--button:#a4f5d6}
+html:root body[data-workspace=account] #view .season-card.warm{
+ --button:#152c50;--cta:white;color:#11284b;padding-top:14px;
+ background:radial-gradient(circle at 83% 50%,#ffffff38 0 49px,transparent 50px 57px,#ffffff52 58px,transparent 59px 69px,#ffffff52 70px,transparent 71px),
+ linear-gradient(110deg,#ffecd7,#ffd39f 55%,#ffaa54);
+}
+#view .season-card>span{display:grid;min-width:0;justify-items:start;gap:4px}
+#view .season-card>span>:is(strong,small){color:inherit;line-height:1.24;overflow-wrap:anywhere}
+#view .season-card>span strong{font-size:clamp(20px,4vw,26px);font-weight:800;letter-spacing:-.02em}
+#view .season-card>span small{font-size:.77rem;letter-spacing:.055em;text-transform:uppercase;font-weight:750}
+#view .season-card.warm>span small{color:#833709}
+#view .season-card>span b{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:36px;border-radius:24px;
+ font-size:.94rem;line-height:1.25;background:var(--button);color:var(--cta);margin-top:7px;max-width:100%;box-sizing:border-box}
+#view .season-card b i{font-style:normal;font-size:1.45em;line-height:.7}
+html body #view a.season-card>.riko-fox{width:100%;align-self:center;pointer-events:none}
+#view .season-card::before,.tempo-cover .snow-glints{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 8% 32%,#fff 0 1px,transparent 1.8px),
+ radial-gradient(circle at 42% 76%,#ffffffe6 0 1.5px,transparent 2.2px),
+ radial-gradient(circle at 83% 16%,#fff 0 1px,transparent 1.6px);
+ background-size:129px 84px;opacity:.6;
+}
+#view .season-card::before{left:58%}
+#view .season-card.warm::before{display:none}
+.tempo-cover .snow-glints{inset:0 0 0 55%;z-index:1;opacity:.85}
+html:not([data-snow]) #view .season-card::before{display:none}
+html[data-snow] #view .season-card:not(.warm)::after{
+ content:"";pointer-events:none;position:absolute;inset:0 0 auto;height:20px;
+ background:radial-gradient(circle at 14px 5px,#ffe296 2.5px,#ffd48466 3.5px,transparent 7px),
+ radial-gradient(circle at 44px 11px,#76ffe1 2.5px,#76ffe144 3.5px,transparent 7px),
+ radial-gradient(circle at 74px 11px,#ff9273 2.5px,#ff805d66 3.5px,transparent 7px),
+ radial-gradient(circle at 104px 6px,#fff0b2 2.5px,#ffdb8d44 3.5px,transparent 7px),
+ radial-gradient(ellipse 66px 12px at 59px -1px,transparent 88%,#dceaffae 91% 96%,transparent);
+ background-size:118px 20px;
+}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .phone-week>.page-back{
+ justify-self:start;width:max-content;max-width:100%;min-height:44px;
+}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .phone-week .app-home-card{gap:12px}
+#view .phone-week :is(h1,h2,p){margin-block:0;line-height:1.36}
+#view .phone-week h1{font-size:clamp(22px,6vw,30px)}
+#view .phone-week .walk-day{font-size:.94rem;grid-template-columns:auto minmax(20px,1fr) auto;gap:8px}
+#view .phone-week .walk-day span{min-width:0}
+#view .phone-week .walk-day meter{appearance:none;display:block;border:0;height:9px;border-radius:6px;overflow:hidden;background:#92adc33d}
+#view .phone-week meter::-webkit-meter-bar{border:0;background:transparent}
+#view .phone-week meter::-moz-meter-bar{background:#ff903e}
+#view .phone-week .walk-day:last-of-type{margin-bottom:10px}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .app-home-card.grouped-home-links .app-home-link{min-height:68px}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .grouped-home-links :is(strong,small){overflow-wrap:anywhere}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .app-home-link span:nth-child(2){min-width:0}
+html:root body[data-workspace=account]:not([data-admin-site]) #view .chat-inbox .chat-list{overflow:hidden}
+html:root body[data-workspace=account] #view .chat-inbox [data-chat-status]:empty{display:none}
+html:root body[data-workspace=account]:not([data-admin-site]) #view :is(.app-home-card,.workspace-settings>article,.dashboard-head,.app-phone-notice,.chat-list,.directory-empty){border-radius:22px}
+html:root[data-landing-theme=dark] body[data-workspace=account]:not([data-admin-site]) #view :is(.app-home,.trail,.workspace-settings,.dashboard-head,.chat-list) .button:not(.primary){background:#233e60;color:#f2f7ff;border-color:#acccef40}
+@media(max-width:365px){
+ html:root body[data-workspace=account] #view .season-card{grid-template-columns:minmax(0,1fr) 74px;padding-inline:14px 6px}
+ #view .season-card>span b{padding-inline:11px;gap:6px}
+ #view .season-card>span small{font-size:.7rem;letter-spacing:.025em}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-limit-motion]) #view :is(.season-card,.app-home-link,.riko-invite button,.button,.tempo-action,.tempo-sports a,.chat-preview,.sport-options button,.settings-toggle){
+  transition:scale 170ms ease-out,box-shadow 180ms ease-out,background-color 170ms ease-out;
+ }
+ html:not([data-limit-motion]) #view :is(.season-card,.app-home-link,.riko-invite button,.button,.tempo-action,.tempo-sports a,.chat-preview,.sport-options button):active{scale:.982;transition-duration:85ms}
+ html:not([data-limit-motion]) #view .season-card::before,html:not([data-limit-motion]) .tempo-cover .snow-glints{animation:ice-stars 3.6s ease-in-out infinite alternate}
+ html:not([data-limit-motion]) #view .season-card .riko-fox{animation:fox-arrives .46s cubic-bezier(.2,.7,.25,1)}
+ html:not([data-limit-motion]) body[data-workspace=account]>.workspace-dock a[aria-current=page]{animation:tab-arrives .28s cubic-bezier(.24,.75,.32,1)}
+ html:not([data-limit-motion]) #view .walk-day meter{transform-origin:left;animation:week-fill .4s ease-out}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:not([data-limit-motion]) #view .season-card:hover{box-shadow:0 9px 24px #102e593d}
+ html:not([data-limit-motion]) #view .season-card:hover b{translate:3px 0}
+ html:not([data-limit-motion]) #view .season-card b{transition:translate .2s ease-out}
+}
+@keyframes week-fill{from{transform:scaleX(0)}}
+@keyframes ice-stars{to{opacity:.24;transform:translateY(7px)}}
+@keyframes fox-arrives{from{transform:translateY(7px) rotate(2deg)}}
+@keyframes tab-arrives{from{scale:.92;opacity:.84}}
+html body[data-workspace=account]:has(#view .season-card)>header::after,
+html:not([data-snow]) body[data-workspace=account]>header::after{display:none}
+html:root body[data-workspace=account] #view .trail>a.season-card:is(.cool,.ice){color:#fff}
+html:root[data-landing-theme=dark] body[data-workspace=account] #view .dashboard-training button:not(.primary){background:#233e60;color:#f2f7ff;border-color:#acccef40}
+html:root[data-landing-theme=dark] body[data-workspace=account][data-scenery=search] #view .search-wizard input{background:#203652;color:white;border:1px solid #809bbf66}
+html:root[data-mountains][data-landing-theme=dark] body[data-workspace=account]:not([data-admin-site]):not([data-admin-profile])::before{
+ background:linear-gradient(#0b203dbd,#081a35da),url(/mountains.png) center/cover no-repeat!important;filter:none
+}
+html:root body[data-workspace=account] #view .season-card:focus-visible{outline:3px solid #ff8e31;outline-offset:2px}
+html:root[data-workspace-text=xlarge] body[data-workspace=account] #view .season-card b{font-size:.85rem}
+@media(max-width:370px){
+ html:root[data-workspace-text=xlarge] body[data-workspace=account] #view .season-card{grid-template-columns:minmax(0,1fr) 58px}
+}
+
+/* The image URL is in the markup so preloading and the rendered cover agree. */
+html body #view .tempo-home:not(.trainer-home) .tempo-cover>img{content:normal;object-position:50% 93%}
+html:root body:not([data-admin-site]):has(.svoy-public-main)::before{
+ background:linear-gradient(#eef7ff86,#ebf5ff70),url(/mountains.png) center/cover no-repeat!important;
+}
+html:root[data-landing-theme=dark] body:not([data-admin-site]):has(.svoy-public-main)::before{
+ background:linear-gradient(#091e3cce,#081935e0),url(/mountains.png) center/cover no-repeat!important;
+}
+@media(max-width:720px){
+ #view .tempo-cover .snow-glints{inset:0 0 auto;height:26%;mask-image:linear-gradient(#000 60%,transparent)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-limit-motion]) #view .tempo-home #faq details{
+  interpolate-size:allow-keywords;
+ }
+ html:not([data-limit-motion]) #view .tempo-home #faq details::details-content{
+  block-size:0;overflow:hidden;transition:block-size 240ms ease,content-visibility 240ms allow-discrete;
+ }
+ html:not([data-limit-motion]) #view .tempo-home #faq details[open]::details-content{block-size:auto}
+}
+
+/* A compact calendar and one prominent action for each role. */
+html:root body[data-workspace=account] #view .app-home>.season-card.ice {
+ min-height:88px;padding-block:17px 9px;grid-template-columns:minmax(0,1fr) 68px;
+}
+@media(min-width:365px) {
+ html:root:not([data-workspace-text=xlarge]) body[data-workspace=account] #view .app-home>.season-card.ice>span {
+  grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;
+ }
+ #view .app-home>.season-card.ice>span b{grid-column:2;grid-row:1/3;margin:0;padding:9px 10px;gap:5px}
+ #view .app-home>.season-card.ice>span strong{font-size:clamp(18px,4vw,22px)}
+ #view .app-home>.season-card.ice>span small{font-size:clamp(10px,2.7vw,12px);letter-spacing:.02em}
+}
+html:root body[data-workspace=account] #view .season-card.warm{
+ background:radial-gradient(circle at 82% 50%,#fff6b04d 0 52px,transparent 53px 61px,#fff6b058 62px,transparent 63px 74px,#fff6b055 75px,transparent 76px),
+ linear-gradient(110deg,#ffbd4a,#ff9438 54%,#ff552a);
+ box-shadow:0 6px 16px #db5e2233;
+}
+html:root body[data-workspace=account] #view .season-card.cool {
+ --edge:#03363f;--sky:#006459;--button:#83ffce;
+ background:linear-gradient(104deg,var(--edge),var(--sky) 40%,#00be909c 93%),var(--snow-scene) center 63% /cover,#11ca9c;
+}
+#view .season-card.warm>span small{color:#56260d}
+#view .season-card:is(.warm,.cool)>span strong{font-size:clamp(23px,6.6vw,32px);line-height:1.13}
+#view .season-card:is(.warm,.cool)>span b{min-height:42px}
+#view .season-card.warm::after{
+ content:"✦";color:#fff8bc;font-size:23px;position:absolute;top:10%;right:min(29%,140px);pointer-events:none;
+ text-shadow:19px -5px 16px #ffea81,92px 84px #fff3ad;
+}
+html:root body[data-workspace=account] #view .riko-invite {
+ background:linear-gradient(112deg,#212060,#443292 45%,#694ac9);color:white;
+ box-shadow:0 5px 16px #20135721;border-radius:22px;
+}
+#view .riko-invite [data-riko-open] strong{font-size:18px;color:white}
+#view .riko-invite [data-riko-open] small,#view .riko-invite [data-riko-hide]{color:#ecebff}
+#view .riko-invite [data-riko-open] b{color:#ffdc95;font-size:15px}
+#view .riko-invite [data-riko-open] b svg{color:inherit;background:transparent;padding:0;width:17px}
+/* Athlete discovery. One warm action, blue controls and a quiet reading surface. */
+html:root body #view .trainer-finder {
+  position:relative; isolation:isolate; display:grid; overflow:hidden; min-width:0; width:100%;
+  grid-template-columns:minmax(0,1fr); margin:0; border-radius:clamp(22px,3vw,32px); padding:0;
+  background:#102b56; color:white; box-shadow:0 12px 30px #10274622;
+}
+body:not([data-workspace]) #view .trainer-finder::before,html[data-mountains] #view .trainer-finder::before{
+ content:""; position:absolute; inset:0; z-index:-1;
+ background:linear-gradient(95deg,#102950 4%,#0b2e5ad1 44%,#0f2c5e22 100%),url(/map/winter/riko-night.webp) center 65%/cover;
+}
+#view .trainer-finder .finder-copy{position:relative;padding:clamp(22px,4vw,60px);min-width:0;max-width:100%}
+#view .trainer-finder .finder-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+#view .trainer-finder .finder-title span{display:flex;align-items:center;gap:6px;color:#dcedff;letter-spacing:0;font-size:16px;line-height:1.3;font-weight:700}
+#view .trainer-finder .finder-title span svg{width:19px;height:19px;color:#ffad5c}
+html:root body #view .trainer-finder .finder-title #main-title{
+ margin:10px 0 0;color:#fff;font-size:clamp(38px,5vw,68px);font-weight:800;letter-spacing:-.043em;line-height:1.04;text-align:left;text-wrap:balance;
+}
+#view .trainer-finder .finder-title .riko-fox{
+ --riko-sheet:url(/map/winter/riko-lesson.webp);position:absolute;right:4%;top:6%;
+ width:clamp(140px,19%,226px);filter:drop-shadow(0 6px 6px #10295447);pointer-events:none;z-index:-1
+}
+html:root body #view .trainer-finder [data-finder]{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;
+ margin:0;max-width:780px;padding:0;border:0;background:transparent;
+}
+html:root body #view :is(.trainer-finder button.finder-go,.trainer-profile .trainer-actions a.primary,.booking-panel .booking-buttons button.primary,.booking-sent a.primary){
+ display:flex;justify-content:center;align-items:center;gap:8px;
+ min-width:0;min-height:58px;padding:13px 22px;line-height:1.24;font-size:1.1rem;font-weight:800;
+ color:#102447;background:#ff923f;border:0;border-radius:17px;box-shadow:0 4px #d96718;
+ text-align:center;white-space:normal;text-decoration:none;cursor:pointer;margin:0;
+}
+#view .finder-go svg,#view .open-trainer svg,#finder-hits svg{width:20px;height:20px;flex:none}
+#view #finder-hits{background:var(--paper-219,#f8fbff);color:var(--deep);border-radius:18px;margin:18px 0 0;text-align:left;overflow:hidden;max-width:780px}
+html:root:is([data-theme=dark],[data-landing-theme=dark]) #view{--paper-219:#152b49}
+#view #finder-hits[hidden]{display:none}
+#view #finder-hits>div{color:var(--sub);padding:14px 16px;font-size:14px;font-weight:650}
+html body #view #finder-hits>a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:inherit;text-decoration:none;border-top:1px solid #869ec344;min-height:56px;overflow-wrap:anywhere}
+#view #finder-hits small{display:block;color:var(--sub);font-size:14px;line-height:1.45;margin-top:3px}
+#view #finder-hits a:is(:hover,:focus-visible){background:#6198d126;outline-offset:-3px}
+html:root body[data-workspace=account] #view .athlete-home .finder-copy{padding:22px 18px}
+html:root body[data-workspace=account] #view .athlete-home #main-title{font-size:clamp(28px,5.1vw,39px)}
+html:root body[data-workspace=account] #view .athlete-home .finder-title .riko-fox{width:97px;top:3px}
+html:root body[data-workspace=account] #view .athlete-home .riko-invite{background:linear-gradient(120deg,#153361,#235388);box-shadow:none}
+html:root body[data-workspace=account] #view .athlete-home .season-card.ice b{background:#ffffff19;color:#fff;border:1px solid #ffffff42}
+html:root body #view .catalog-heading h1{font-size:clamp(26px,4vw,38px)}
+html:root body #view #catalog-toggle[aria-expanded=false]+#catalog-fields{display:none}
+html:root body #view #catalog-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+html:root body #view .coach-tile .coach-rate{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.3}
+html:root body #view .coach-tile .coach-rate strong{color:var(--deep);font-size:1.04rem}
+html:root body #view .coach-tile a.open-trainer{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:8px;
+ padding:12px;background:#dcecff;min-height:48px;border-radius:14px;color:#12477e;text-decoration:none;font-size:1rem;font-weight:800}
+html:root body #view .coach-tile a.trainer-card-link{background:none;color:var(--deep);padding:0}
+html:root body #view .coach-tile a.open-trainer:is(:focus-visible,:hover){background:#b9dafd}
+html:root body #view .trainer-profile .trainer-actions{grid-template-columns:1fr;max-width:470px}
+html:root body #view .trainer-profile .trainer-actions a:not(.primary){border:none;background:none;box-shadow:none;color:var(--sub);min-height:44px}
+html:root body #view .booking-panel .booking-buttons button.primary:disabled{opacity:.55;cursor:default}
+html:root body[data-workspace=account]:not([data-app]) #view .booking-panel .booking-schedule{
+ display:grid;gap:14px;min-width:0;
+ & [data-step]:not([hidden]){display:grid;gap:12px}
+ & [data-step="3"]{line-height:1.5}
+ & [data-step] :is(button,input,select){min-height:44px;border-radius:13px}
+ & .week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ & .week-days button{min-width:0;padding:6px 0;display:grid;gap:5px;line-height:1.24}
+ & button[aria-pressed=true]{background:#18497f;color:#fff;border-color:#18497f}
+ & .slot-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,65px),1fr));gap:7px}
+ & .slot-choices button{padding:8px 4px;font-size:1rem;min-width:0}
+ & .slot-choices small{grid-column:1/-1;color:var(--sub);font-size:.92rem}
+ & .slot-choices:empty{display:none}
+ & button:disabled{opacity:.4}
+ & output {font-weight:800;color:var(--deep);background:transparent;padding:0;white-space:normal}
+}
+@media(min-width:721px) and (max-width:949px){
+ html:root body #view .tempo-home .trainer-finder .finder-title .riko-fox{width:98px;top:8px;right:6%}
+}
+@media(min-width:950px){
+ #view .tempo-home .trainer-finder [data-finder]{width:75%}
+}
+html:root body #view .coach-tile .trainer-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(min-width:666px){
+ html:root body[data-workspace=account][data-scenery=catalog] #view #catalog-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+}
+@media(max-width:720px){
+ html:root body #view .trainer-finder [data-finder]{grid-template-columns:1fr;gap:12px}
+ html:root body #view .trainer-finder .finder-copy{padding:20px 16px 22px}
+ html:root body #view .trainer-finder .finder-title{margin-bottom:20px}
+ html:root body #view .trainer-finder .finder-title #main-title{font-size:clamp(28px,7vw,37px)}
+ #view .trainer-finder .finder-title>div{max-width:73%}
+ html:root body #view .trainer-finder .finder-title .riko-fox{width:clamp(78px,24vw,110px);right:3%;top:5px}
+ html:root body #view .trainer-finder button.finder-go{padding:12px;font-size:1.04rem;min-height:54px}
+ html:root body #view #catalog-fields{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ html:root body #view .trainer-finder .finder-title #main-title{max-width:9ch}
+ html:root body #view .trainer-finder .finder-title .riko-fox{width:clamp(84px,28vw,119px);top:12px}
+ html:root body #view .catalog-summary{flex:1;min-width:105px;flex-wrap:wrap}
+ html:root body #view .trainer-profile h1{font-size:1.55rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-limit-motion]) #view :is(.finder-go,.open-trainer,.trainer-actions a,.booking-buttons button,.slot-choices button){transition:transform .16s ease,background-color .18s ease,box-shadow .16s ease}
+ html:not([data-limit-motion]) #view :is(.finder-go,.open-trainer,.trainer-actions a,.booking-buttons button,.slot-choices button):active{transform:translateY(2px)}
+ html:not([data-limit-motion]) #view .finder-title .riko-fox{animation:fox-arrives .45s ease-out}
+ html:not([data-limit-motion]) #view .booking-panel [data-step]:not([hidden]){animation:reveal-choice .2s ease-out}
+}
+@keyframes reveal-choice{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+html:root body[data-workspace=account]:not([data-app]):is([data-scenery=book],[data-scenery=trainer],[data-scenery=catalog]) #view{
+ --panel:var(--paper-219,#f8fbff);--canvas:var(--haze);--edge:#849dc752;--copy:var(--deep);--secondary:var(--sub);--tint:#699ee02b;--ember:var(--deep)
+}
+html:root body[data-workspace=account]:not([data-app]) #view .booking-panel .booking-schedule {
+ & [data-length]{padding:6px 0}
+ & [data-step="1"] .slot-choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ & .slot-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,57px),1fr))}
+ & [data-minutes] small{font-weight:700}
+ & [data-period-label]{padding:0}
+ & button[aria-pressed=true]{background:#194e88;color:#fff;box-shadow:inset 0 0 0 2px #77b5f8}
+}
+/* Keep account actions quieter than the search and booking controls. */
+html:root body:has(#view :is(.trainer-finder,.catalog-heading,.trainer-profile)) > header {
+ & #nav a.button,#landing-theme:not([hidden]){background:var(--lane);color:var(--deep);border-color:#85a2c969;box-shadow:none}
+ & #nav a.button[href*="mode=register"]{background:#1b416f!important;color:#fff!important;border-color:#82b5ec55!important}
+ & #nav:has(a[href="/auth/start"]){width:auto;flex:0 1 auto;margin-inline-start:auto}
+ @media(max-width:520px){
+  & #nav a.button{font-size:13px;padding-inline:8px;min-height:44px}
+  & > div > a strong{font-size:14px}
+ }
+}
+html:root body[data-workspace=account]:not([data-app]) #view .booking-panel.booking-sent{
+ text-align:center;gap:12px;
+ & .riko-fox{width:110px;margin:0 auto}
+ & :is(h1,p){margin:0}
+ & .booking-summary{display:grid;gap:6px;border-radius:16px;background:var(--tint);padding:16px;margin-block:6px}
+ & a:not(.primary){display:grid;place-items:center;min-height:44px;color:var(--deep);font-weight:750}
+}
+@media(max-width:370px){
+ html:root body #view .trainer-finder button.finder-go{font-size:16px;padding:12px 8px;gap:4px}
+ html:root body #view .trainer-finder button.finder-go svg{display:none}
+}
+
+/* The icon, editable text and clear control share one surface in both themes. */
+html:root body #view :is(.trainer-finder,.svoy-catalog-controls) .finder-field{
+ display:flex;align-items:center;gap:9px;min-width:0;min-height:52px;box-sizing:border-box;
+ margin:0;padding:0 6px 0 14px;border:1px solid #bdd2eb;border-radius:16px;
+ background:#fff;color:#30567e;color-scheme:light;
+ &:focus-within{outline:3px solid #68cfff;outline-offset:2px}
+ & svg{display:block;width:22px;height:22px;flex:none}
+ & input:is(#catalog-query,[type=search]){
+  flex:1 1 0;width:0;min-width:0;min-height:50px;appearance:none;border:none;
+  background:transparent;color:#11284a;box-shadow:none;outline:none;
+  margin:0;padding:0;font:600 max(16px,1rem)/1.3 system-ui,sans-serif
+ }
+ & input::placeholder{color:#526885;opacity:1}
+ & input::-webkit-search-cancel-button{display:none}
+ & button[data-clear-finder]{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  padding:0;border:0;margin:0 -3px 0 0;box-shadow:none;background:transparent;color:#37597e;border-radius:50%
+ }
+ & button[data-clear-finder] svg{width:16px;height:16px;padding:5px;box-sizing:content-box;border-radius:50%;background:#e5effa}
+ & input:placeholder-shown + button[data-clear-finder]{display:none}
+ & button:is(:hover,:focus-visible) svg{background:#c7e0fc}
+}
+html:root body:has(#view) > header #nav :is(a.button,button[data-open-menu]),
+html:root body[data-workspace=account] #view :is(.catalog-actions a.button,a.page-back,.coach-tile .open-trainer){
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;
+ line-height:1.25;min-height:44px;padding-block:8px;gap:6px
+}
+html:root body[data-workspace=account]:not([data-app])[data-scenery=catalog] #view{
+ & .catalog-actions a.button{font-size:15px;min-height:46px;padding:8px 14px;border-radius:15px}
+ & .catalog-actions svg{width:19px;height:19px;flex:none;color:var(--app-action)}
+ & .catalog-actions span::first-letter{text-transform:uppercase}
+ & .svoy-catalog-controls:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  padding:12px;gap:10px;border-radius:22px
+ }
+ & #catalog-toggle{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  color:var(--deep);background:var(--lane);border:1px solid var(--app-border);
+  border-radius:16px;min-height:52px;padding:0 14px;line-height:1.25;font-size:15px
+ }
+ & #catalog-toggle svg{width:22px;height:22px}
+ & #catalog-toggle[aria-expanded=true]{color:#102543;background:#ffac62}
+ & .catalog-summary{min-width:0;flex-wrap:wrap;min-height:24px;padding-inline:4px}
+ & #catalog-reset:not([hidden]){min-height:40px;padding-inline:0;color:var(--app-action);text-underline-offset:3px}
+ @media(max-width:665px){
+  & .catalog-actions{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr)}
+  & .catalog-actions a.button{padding-inline:10px}
+  & #catalog-fields{grid-template-columns:minmax(0,1fr)}
+ }
+ @media(max-width:510px){
+  & #catalog-toggle{width:50px;padding:0}
+  & #catalog-toggle span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  & .svoy-catalog-controls:not([hidden]){padding:10px;gap:8px}
+  & .finder-field{padding-left:10px;gap:6px}
+ }
+ @media(max-width:375px){
+  & .area-verb{display:none}
+  & .catalog-actions{grid-template-columns:1fr 1fr}
+ }
+}
+@media(max-width:510px){
+ html:root body[data-workspace=account][data-scenery=catalog] #view #catalog-toggle[data-count]:not([data-count=""]){
+  position:relative;
+  &::after{
+   content:attr(data-count);position:absolute;top:-4px;right:-4px;
+   display:grid;place-items:center;border-radius:50%;background:#ff9343;color:#0c2043;
+   font:700 12px/1 system-ui;width:19px;height:19px
+  }
+ }
+}
+html:root body:has(#view .trainer-finder) > header #landing-theme:not([hidden]){
+ display:inline-grid;place-items:center;padding:0;min-width:44px;min-height:44px
+}
+html:root body #view .finder-field{cursor:text}
+html:root body #view .finder-field button[data-clear-finder]{cursor:pointer}
+html:root body #view .trainer-finder a.fox-link{
+ display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:14px 0 0;
+ padding:2px 12px 2px 6px;border-radius:14px;color:white;background:#102b56bf;
+ border:1px solid #ffffff4a;text-decoration:none;font-size:15px;font-weight:700
+}
+#view .trainer-finder a.fox-link::before{width:36px;height:36px}
+#view .trainer-finder a.fox-link svg{width:17px;height:17px}
+
+/* Search follows the user through long lists while retaining the same filters. */
+.compact-trainer-search {
+ position:fixed;z-index:45;top:max(10px,env(safe-area-inset-top));left:50%;
+ width:min(380px,calc(100vw - 24px));box-sizing:border-box;
+ display:flex;align-items:center;gap:10px;padding:6px 7px 6px 16px;
+ border:1px solid #b8cee4;border-radius:999px;background:#f9fcfff5;
+ box-shadow:0 10px 30px #10264733;color:#17355e;
+ opacity:0;visibility:hidden;pointer-events:none;
+ transform:translate(-50%,-16px) scale(.95);
+ transition:opacity .22s ease,transform .28s cubic-bezier(.2,.7,.2,1),visibility .22s;
+}
+.compact-trainer-search.visible {
+ opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);
+}
+.compact-trainer-search>span {display:flex;align-items:center;flex:none}
+.compact-trainer-search svg {display:block;width:20px;height:20px}
+.compact-trainer-search input {
+ flex:1 1 auto;width:0;min-width:0;min-height:42px;margin:0;padding:0;
+ border:0;outline:0;box-shadow:none;background:transparent;color:#102447;
+ font:600 16px/1.3 system-ui,sans-serif;
+}
+.compact-trainer-search input::placeholder {color:#61748c;opacity:1}
+.compact-trainer-search:focus-within {outline:3px solid #6caffe;outline-offset:2px}
+.compact-trainer-search button {
+ flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;
+ padding:0;border:0;border-radius:50%;background:#ff9140;color:#102447;cursor:pointer;
+}
+.compact-trainer-search button:focus-visible {outline:3px solid #216dd6;outline-offset:2px}
+.catalog-sections {display:grid;gap:22px;min-width:0}
+.catalog-sections>section {min-width:0}
+#view .catalog-sections h2 {margin:0 0 12px;font-size:clamp(1.25rem,2.5vw,1.65rem)}
+.catalog-sections .catalog-grid {margin:0}
+@media (hover:hover) and (pointer:fine) {
+ #view :is(.finder-field,.catalog-actions,.catalog-grid,.tempo-sports) :is(a,button):is(:hover,:focus-visible) svg,
+ body>header :is(a,button):is(:hover,:focus-visible) svg,
+ .compact-trainer-search button:is(:hover,:focus-visible) svg {
+  transform:scale(1.14);transition:transform .2s cubic-bezier(.2,.7,.2,1)
+ }
+ #view .tempo-sports a:is(:hover,:focus-visible)>span {
+  transform:scale(1.04);transition:transform .25s ease
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .compact-trainer-search,#view .tempo-sports a>span,
+ #view :is(.finder-field,.catalog-actions,.catalog-grid) svg {transition:none!important}
+}
+html[data-limit-motion] .compact-trainer-search {transition:none}
+
+@media (max-width:800px){.compact-trainer-search {top:calc(var(--compact-header-bottom,60px) + 6px)}}
+
+/* The second column is supplementary; the form remains first in reading order. */
+@media (min-width: 900px) {
+  html body.auth-page main {
+    display:grid;grid-template-columns:minmax(360px,480px) minmax(280px,420px);
+    justify-content:center;align-items:center;gap:clamp(28px,6vw,100px);
+    max-width:1100px;margin:auto;padding:clamp(26px,4vw,54px) 24px;
+  }
+  html body.auth-page main>section {margin:0;width:100%}
+  html body.auth-page main>.auth-side {display:flex}
+}
+.auth-side {display:none;flex-direction:column;align-items:flex-start;gap:10px;color:#163457}
+.auth-side-fox {height:175px;width:175px;background:url('/fox-team.webp') left center/400% 100% no-repeat;filter:drop-shadow(0 12px 18px #173f7730)}
+.auth-side-label {margin:0;color:#ae430a;font-weight:800;letter-spacing:.12em;font-size:12px}
+.auth-side h2 {margin:0;font-size:clamp(28px,3.2vw,40px);line-height:1.12;letter-spacing:-.035em}
+.auth-side>p:not(.auth-side-label) {margin:2px 0 10px;font-size:16px;line-height:1.6;max-width:35ch}
+.auth-side-action {display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 20px;
+  border-radius:16px;background:#183c71;color:#fff;text-decoration:none;font-weight:800}
+.auth-side-action:focus-visible {outline:3px solid #ff9442;outline-offset:3px}
+html[data-theme=dark] .auth-side {color:#eef7ff}
+html[data-theme=dark] .auth-side-label {color:#ffbe86}
+@media (prefers-reduced-motion:no-preference) {
+ .auth-side-fox {animation:auth-side-appear .5s ease-out both}
+ @keyframes auth-side-appear {from{opacity:0;transform:translateY(12px)}}
+}
+/* Keep the search field usable when portraits frame a narrower hero. */
+@media (min-width:900px) {
+ html:root body #view .tempo-discovery:has(.tempo-people) .trainer-finder [data-finder] {
+  grid-template-columns:minmax(0,1fr);
+ }
+ html:root body #view .tempo-discovery:has(.tempo-people) .finder-field {width:100%;min-width:0}
+}

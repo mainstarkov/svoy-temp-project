@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh SMS sender status every 15 minutes
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+(svoy_guard) {
+    request_header -X-Svoy-Admin-Surface
+    forward_auth 127.0.0.1:19481 {
+        uri {uri}
+        header_up X-Edge-Client {http.request.remote.host}
+        header_up X-Edge-Method {http.request.orig_method}
+        header_up -Authorization
+    }
+}

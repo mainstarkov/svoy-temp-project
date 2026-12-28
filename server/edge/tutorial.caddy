@@ -1,0 +1,12 @@
+handle_path /map/winter/tutorial-222/* {
+    @other not path /athlete-1.mp4 /athlete-2.mp4 /athlete-3.mp4 /athlete-4.mp4 /athlete-5.mp4 /athlete-6.mp4 /athlete-7.mp4 /athlete-8.mp4 /coach-1.mp4 /coach-2.mp4 /coach-3.mp4 /coach-4.mp4
+    @write not method GET HEAD
+    header @write Allow "GET, HEAD"
+    respond @write 405
+    respond @other 404
+    header X-Content-Type-Options "nosniff"
+    header Cross-Origin-Resource-Policy "same-origin"
+    header Cache-Control "no-cache"
+    root * /opt/svoy-temp/map/winter/tutorial-222
+    file_server
+}

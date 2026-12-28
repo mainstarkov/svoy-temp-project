@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Завершение регистрации · Свой темп</title>
+  <link rel="stylesheet" href="/style.css?v=warm-theme14">
+  <script defer src="/registration-help.js"></script>
+<link rel="stylesheet" href="/winter.css?v=winter136"></head>
+<body>
+  <main class="narrow">
+    <article>
+      <h1>Завершите регистрацию</h1>
+      <p>Введите код из письма. После этого вы сможете войти в приложение с этой почтой.</p>
+      <form>
+        <label>Код из письма<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="primary">Подтвердить почту</button>
+      </form>
+      <p id="result" role="status"></p>
+    </article>
+  </main>
+</body>
+</html>

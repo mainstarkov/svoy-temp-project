@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Кёрлинг</title>
+  <link rel="stylesheet" href="curling.css">
+  <script defer src="curling.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 5 4M17 5h4v2a4 4 0 0 1-5 4M12 14v4m-3 3h6m-5-3h4l2 3H8z"/></symbol>
+    <symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8z"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="stoneArt" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="granite" x2=".28" y2="1"><stop stop-color="#f8ffff"/><stop offset=".3" stop-color="#b2c7dc"/><stop offset=".66" stop-color="#7089a9"/><stop offset="1" stop-color="#344b66"/></linearGradient>
+        <radialGradient id="rim" cx=".35" cy=".2" r=".74"><stop stop-color="#ffdf81"/><stop offset=".62" stop-color="#ff8522"/><stop offset="1" stop-color="#e74a05"/></radialGradient>
+        <linearGradient id="grip" x2="0" y2="1"><stop stop-color="#ffec9d"/><stop offset=".26" stop-color="#ffb332"/><stop offset="1" stop-color="#ff600b"/></linearGradient>
+      </defs>
+      <circle cx="50" cy="53" r="46" fill="#17345a"/>
+      <circle cx="50" cy="48" r="46" fill="url(#granite)" stroke="#4a6486" stroke-width="1.5"/>
+      <circle cx="50" cy="48" r="37" fill="#304963"/>
+      <circle cx="50" cy="45" r="36" fill="url(#rim)" stroke="#b53f06" stroke-width="1.5"/>
+      <path d="M24 33q21-29 48-7" fill="none" stroke="#fff4ba" stroke-width="3.6" stroke-linecap="round"/>
+      <rect x="22" y="39" width="56" height="21" rx="9" fill="#a8360e"/>
+      <rect x="22" y="33" width="56" height="20" rx="9" fill="url(#grip)" stroke="#dc4f04" stroke-width="2"/>
+      <path d="M30 38h39" stroke="#ffe59e" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<main id="play">
+  <header>
+    <button id="back" class="circle" aria-label="Назад"><svg class="icon"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h1><button id="mode">Режим ▾</button></h1>
+    <button id="help" class="circle" aria-label="Как играть"><svg class="icon"><path d="M8 8a4.1 4.1 0 1 1 6 3.6q-2 1-2 3.4M12 19h.01"/></svg></button>
+    <button id="profileButton" class="circle" aria-label="Мой профиль"><svg class="icon"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+    <button id="ranking" class="circle" aria-label="Рейтинг"><svg class="icon"><use href="#cup"/></svg></button>
+  </header>
+  <section id="scores" aria-label="Счёт">
+    <div><small>За раунд</small><strong id="points">0</strong><span id="results"></span></div>
+    <div><small>Всего очков</small><strong id="bank">—</strong></div>
+  </section>
+  <div id="rink">
+    <div id="lane" aria-hidden="true">
+      <div id="guide"></div>
+      <div id="target" class="house"></div>
+      <div id="gold" hidden><span>+500</span></div>
+      <div id="origin"></div>
+      <svg id="arrow" viewBox="0 0 52 146">
+        <path d="M26 4 48 44 34 39 31 130H21L18 39 4 44Z" fill="#ff7714" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M26 12 26 36 11 39Z" fill="#ffb252"/>
+      </svg>
+      <canvas id="spray"></canvas>
+      <svg id="stone" viewBox="0 0 100 100"><use href="#stoneArt"/></svg>
+      <div id="impact"></div>
+    </div>
+    <div id="fox" aria-hidden="true"></div>
+    <div id="feedback" aria-live="polite" hidden><strong></strong><span></span></div>
+  </div>
+  <section id="controls" aria-label="Управление броском">
+    <div id="aimRow"><b id="hint" role="status">Готовим лёд…</b><button id="reaim" hidden>Сменить прицел</button></div>
+    <div id="meter" hidden><div id="fill"></div><div id="sweet" hidden></div><div id="pin"></div></div>
+    <button id="fire" class="primary" disabled><svg class="icon"><use href="#crosshair"/></svg><span>Загрузка…</span></button>
+  </section>
+</main>
+<div id="shade" hidden>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheetHead"><h2 id="sheetTitle"></h2><button class="circle" id="close" aria-label="Закрыть"><svg class="icon"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div id="sheetBody">
+      <section id="modes" hidden>
+        <button data-level="easy"><b>Просто</b>Зелёный цвет подскажет направление и силу.</button>
+        <button data-level="medium"><b>Сложно</b>Быстрее стрелка и шкала силы. Выбирай направление и силу самостоятельно.</button>
+        <p>Пять бросков за раунд. Режим можно изменить до первого броска или после раунда.</p>
+      </section>
+      <section id="rules" hidden>
+        <div class="lesson"><svg class="icon"><use href="#crosshair"/></svg><p><b>Поймай направление</b>Нажми «Прицелиться», когда стрелка смотрит в цель. Камень движется по прямой.</p></div>
+        <div class="lesson"><svg class="icon"><use href="#bolt"/></svg><p><b>Выбери силу</b>Чем дальше цель, тем больше должна заполниться шкала. Нажми «Бросить», чтобы запустить камень.</p></div>
+        <div class="legend"><div class="house"></div><p><b>Ближе к центру — больше очков</b>От края к центру получаешь 25, 50, 75 или 100 очков. Считается центр камня.</p></div>
+        <p class="goldNote"><b>Золотая мишень · +500</b>Появляется вдали каждый десятый бросок. Выбирай любую из двух целей.</p>
+        <p>Пять бросков за раунд. Очки добавляются в общий рейтинг после последнего броска.</p>
+      </section>
+      <section id="leaders" hidden><div id="rankTabs" hidden><button id="byHits">Попадания</button><button id="byScore">Очки</button></div><p id="standing"></p><div id="rankList"></div></section>
+      <section id="profile" hidden><div class="medal"><svg class="icon"><use href="#cup"/></svg><strong id="myPlace"></strong></div>
+        <div class="row">Всего очков<b id="myScore"></b></div><div class="row">Попадания в центр<b id="centers"></b></div>
+        <p id="note"></p>
+        <button id="profileRanking" class="secondary">Открыть рейтинг</button>
+      </section>
+      <section id="summary" hidden>
+        <div class="medal"><svg class="icon"><use href="#cup"/></svg><strong id="earned"></strong></div>
+        <div id="history"></div><p id="roundNote"></p>
+        <button id="roundRanking" class="secondary">Посмотреть рейтинг</button>
+      </section>
+      <section id="leave" hidden><p>Если выйти сейчас, очки за этот раунд не попадут в рейтинг.</p><button id="quit" class="secondary">Выйти из игры</button></section>
+    </div>
+    <button id="resume" class="primary">Продолжить</button>
+  </section>
+</div>
+</body></html>
